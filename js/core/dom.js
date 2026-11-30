@@ -31,7 +31,7 @@ export const safeUrl = (u) => {
 export const safeMedia = (u) => {
   u = String(u || '').trim();
   if (u.length > 200 || u.includes('..') || u.includes(':') || u.startsWith('/') || u.startsWith('\\')) return '';
-  return /^[\w\-./ ()]+\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(u) ? u : '';
+  return /^[\w\-./ ()]+\.(png|jpe?g|webp|avif|gif|mp4|webm)$/i.test(u) ? u : '';
 };
 
 /* ---------- Daty ---------- */
