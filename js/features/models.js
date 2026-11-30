@@ -303,6 +303,10 @@ async function init() {
 
   const warmUp = () => { loadLib().catch(() => {}); prefetchModels(models); };
 
+  // ładowanie w tle zaraz po wczytaniu strony – po wejściu na Współpracę wszystko jest już w cache
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+  idle(() => warmUp());
+
   document.querySelectorAll('a[href="#wspolpraca"]').forEach((a) => {
     a.addEventListener('pointerenter', warmUp, { once: true, passive: true });
     a.addEventListener('touchstart', warmUp, { once: true, passive: true });
