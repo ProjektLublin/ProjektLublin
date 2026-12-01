@@ -1,6 +1,14 @@
 // Modele 3D w sekcji #wspolpraca – zamiast obrazków w .work[data-model]
-// Dane: json/modele.json. Biblioteka model-viewer ładowana lokalnie (CSP blokuje CDN)
-// i dopiero gdy sekcja pojawi się na ekranie.
+// Dane: json/modele.json. Biblioteka model-viewer ładowana lokalnie (CSP blokuje CDN).
+//
+// OPTYMALIZACJA PAGESPEED:
+//  • biblioteka (ciężka – ok. 4,5 s CPU w Lighthouse) NIE jest już wczytywana ani wykonywana
+//    na stronie głównej. Startuje dopiero, gdy zakładka Współpraca jest pokazana
+//    i modele są blisko viewportu.
+//  • Na hover / touchstart / focus linku „Współpraca" robimy tylko modulepreload
+//    (pobranie + parsowanie, BEZ wykonania) i prefetch plików .glb – dzięki temu
+//    wejście w zakładkę jest nadal szybkie.
+//
 // Komputer: obrót myszką, przybliżanie kółkiem. Telefon: obrót palcem, przybliżanie przyciskami.
 //
 // Struktura tworzona dla każdego modelu:
@@ -9,8 +17,11 @@
 //     ├─ .work-model-loader     (spinner + „Wczytywanie modelu...”)
 //     └─ .work-model-tools      (+ − ⟲, tylko urządzenia dotykowe)
 
+import { onRoute } from '../core/router.js';
+
 const DATA_URL = 'json/modele.json';
 const VIEWER_URL = '../vendor/model-viewer.min.js'; // względem js/features/
+const VIEWER_ABS = new URL(VIEWER_URL, import.meta.url).href;
 
 const figures = [...document.querySelectorAll('.work[data-model]')];
 const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -256,10 +267,12 @@ function attach(fig, m) {
   items.push(item);
 }
 
-// --- Szybsze wczytywanie -------------------------------------------------
+// --- Ładowanie biblioteki i plików (leniwe) --------------------------------
 let libPromise = null;
+let libPreloaded = false;
 const prefetched = new Set();
 
+// Wykonanie biblioteki (kosztowne!) – wołane dopiero, gdy modele naprawdę mają się pokazać
 function loadLib() {
   if (!libPromise) {
     libPromise = import(VIEWER_URL).catch((e) => {
@@ -268,6 +281,17 @@ function loadLib() {
     });
   }
   return libPromise;
+}
+
+// Tanie „rozgrzanie”: pobranie + parsowanie modułu BEZ jego wykonania.
+// Późniejszy import() korzysta z tego samego wpisu w mapie modułów.
+function preloadLib() {
+  if (libPreloaded) return;
+  libPreloaded = true;
+  const link = document.createElement('link');
+  link.rel = 'modulepreload';
+  link.href = VIEWER_ABS;
+  document.head.append(link);
 }
 
 function prefetchModels(models) {
@@ -293,7 +317,8 @@ async function init() {
     return; // zostają obrazki
   }
 
-  // Ramki z loaderem powstają od razu – użytkownik widzi spinner, a nie pustkę
+  // Ramki z loaderem powstają od razu (to tanie – <model-viewer> jest jeszcze nieznanym elementem,
+  // dopóki biblioteka się nie załaduje). Użytkownik widzi spinner, a nie pustkę.
   for (const fig of figures) {
     const m = models.find((x) => x && x.id === fig.dataset.model && x.src);
     if (m) attach(fig, m);
@@ -301,25 +326,22 @@ async function init() {
   }
   updateTexts();
 
-  const warmUp = () => { loadLib().catch(() => {}); prefetchModels(models); };
-
-  // ładowanie w tle zaraz po wczytaniu strony – po wejściu na Współpracę wszystko jest już w cache
-  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-  idle(() => warmUp());
+  // Rozgrzewka (bez wykonywania biblioteki) – tylko na sygnał, że użytkownik idzie do Współpracy
+  const warmUp = () => { preloadLib(); prefetchModels(models); };
 
   document.querySelectorAll('a[href="#wspolpraca"]').forEach((a) => {
     a.addEventListener('pointerenter', warmUp, { once: true, passive: true });
     a.addEventListener('touchstart', warmUp, { once: true, passive: true });
     a.addEventListener('focus', warmUp, { once: true });
   });
-  if (location.hash === '#wspolpraca') warmUp();
 
-  // Biblioteka (element <model-viewer> „ożywa” po jej załadowaniu i wtedy startuje pobieranie .glb)
-  let started = false;
-  const io = new IntersectionObserver(async (entries) => {
-    if (started || !entries.some((e) => e.isIntersecting)) return;
+  // Właściwe ładowanie: dopiero gdy zakładka z modelami jest pokazana i modele są blisko ekranu.
+  // (<model-viewer> „ożywa” po załadowaniu biblioteki i wtedy startuje pobieranie .glb)
+  let started = false, io = null;
+
+  const start = async () => {
+    if (started) return;
     started = true;
-    io.disconnect();
     warmUp();
     try {
       await loadLib();
@@ -327,8 +349,23 @@ async function init() {
       console.error('model-viewer: nie udało się wczytać biblioteki', e);
       [...items].forEach((it) => it.fail());   // wracają obrazki
     }
-  }, { rootMargin: '600px' });
-  figures.forEach((f) => io.observe(f));
+  };
+
+  const observe = () => {
+    if (started || io) return;
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      start();
+    }, { rootMargin: '600px' });
+    figures.forEach((f) => io.observe(f));
+  };
+
+  // zakładka Współpraca pokazana teraz (np. wejście od razu przez #wspolpraca)…
+  if (figures.some((f) => f.closest('.page')?.classList.contains('show'))) observe();
+  // …albo przy późniejszej zmianie strony
+  onRoute((page) => { if (figures.some((f) => page.contains(f))) observe(); });
 
   new MutationObserver(updateTexts)
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
