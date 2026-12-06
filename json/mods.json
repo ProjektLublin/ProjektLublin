@@ -1,33 +1,109 @@
-{
-  "id": "trollino-18md-powirtualnymlublinie",
-  "title": "Trollino 18MD",
-  "title_en": "Trollino 18MD",
-  "author": "Po wirtualnym lublinie",
-  "categories": ["Inne"],
-  "versions": [
-    {
-      "version": "1.0",
-      "date": "2026-11-20",
-      "description": "(TO NIE JEST CAŁY POJAZD TO TYLKO DODATEK)Modyfikacja Trollino 18MD bazująca na oryginalnej paczce od Gumolita. Ze względu na prawa autorskie została wykonana tak, aby jak najmniej ingerować w oryginalne pliki Urbino IV Pack_Iwo. Z tego powodu część elementów na razie odbiega od rzeczywistości.\n\nInstalacja:\nWrzucić jako osobny pojazd do folderu Vehicles. NIE INSTALOWAĆ do folderu z oryginalnym Trollino IV by GUMOLIT 3.5.\nModel używa tych samych fontów co Trollino IV by GUMOLIT 3.5.\n\nWERSJA BETA – model może zawierać błędy i niedociągnięcia.",
-      "description_en": "(THIS IS NOT THE ENTIRE VEHICLE; IT'S JUST AN ACCESSORY)Trollino 18MD modification based on the original pack by Gumolit. Due to copyright reasons it was made to interfere as little as possible with the original Urbino IV Pack_Iwo files. Because of that some elements currently differ from reality.\n\nInstallation:\nPut it as a separate vehicle into the Vehicles folder. DO NOT install into the folder of the original Trollino IV by GUMOLIT 3.5.\nThe model uses the same fonts as Trollino IV by GUMOLIT 3.5.\n\nBETA VERSION – the model may contain bugs and shortcomings.",
-      "media": [
-        { "type": "image", "src": "image/powirtualnymlublinie/1.avif", "alt": "Trollino 18MD" },
-        { "type": "image", "src": "image/powirtualnymlublinie/2.avif", "alt": "Trollino 18MD" },
-        { "type": "image", "src": "image/powirtualnymlublinie/3.avif", "alt": "Trollino 18MD" },
-        { "type": "image", "src": "image/powirtualnymlublinie/4.avif", "alt": "Trollino 18MD" }
+      "title": "Easyiomsi",
+      "author": "Zetii",
+      "categories": [
+        "blender",
+        "inne"
       ],
-      "downloads": [
-        { "label": "Pobierz (Google Drive)", "label_en": "Download (Google Drive)", "url": "https://drive.google.com/drive/folders/1yOM8iFJ4jrUp1Ym76cDV2Nwsy25UGTQm?usp=drive_link" }
+      "versions": [
+        {
+          "version": "1.0r BETA",
+          "date": "2026-11-01",
+          "description": "Po ponad 1,5 roku wychodzi nowa wtyczka do Blendera. Wtyczka została stworzona przeze mnie. Jako pierwszy użytkownik tej oto wtyczki zaleca się używać wersji Blendera 3.0+. Jest po prostu lepiej zoptymalizowana. Wtyczka jest w fazie BETA – błędy mogą się pojawić szczególnie przy funkcjach tools. Dodatek może importować pliki .o3d .cfg .sco tak samo przy eksporcie. W toolsach są funkcje szybkiego importu/eksportu oraz automatycznego bake (bake jest w fazie eksperymentalnej). Wtyczka jest zrobiona pod optymalizację i wygodę użytkownika.",
+          "description_en": "After more than 1.5 years, a new Blender add-on is out. The add-on was created by me. As the first user of this add-on, it is recommended to use Blender 3.0+, as it is simply better optimized. The add-on is in BETA – bugs may appear, especially in the tools functions. The add-on can import .o3d, .cfg and .sco files, and likewise export them. The tools include quick import/export functions and automatic bake (bake is experimental). The add-on is built for optimization and user convenience.",
+          "media": {
+            "type": "image",
+            "src": "image/mody.avif",
+            "alt": "Easyiomsi"
+          },
+          "downloads": [
+            {
+              "label": "Wersja 1.0r BETA",
+              "label_en": "Version 1.0r BETA",
+              "url": "https://cdn.discordapp.com/attachments/1566461705699987677/1566482089593798706/easyiomsi_1.0r_beta.zip?ex=6ae95c61&is=6ae80ae1&hm=bd0c7b65cb17de3447706813b4e816bda431d902e677aa767b95029de6ebbd3a&"
+            }
+          ]
+        }
       ]
     },
     {
-      "version": "1.21",
-      "date": "2026-12-06",
-      "description": "- Dodanie brakującego dźwięku drzwi 4.\n- Skrypt wyświetlaczy zewnętrznych/wewnętrznych (odjazd za) od @pikacz.\n\n(Przed instalacją usuń poprzednią wersję z folderu Vehicles.)",
-      "description_en": "- Added the missing door 4 sound.\n- External/internal display script (departure in) by @pikacz.\n\n(Before installing, remove the previous version from the Vehicles folder.)",
-      "media": { "type": "image", "src": "image/Powirtualnymlubliniepojazd.avif", "alt": "Trollino 18MD" },
-      "downloads": [
-        { "label": "Pobierz (Google Drive)", "label_en": "Download (Google Drive)", "url": "https://drive.google.com/drive/folders/1P6hD0cBZw07ug6LtjFNhGogv_pKffrIY?usp=sharing" }
+      "id": "su18-hybrid-2524-2535",
+      "title": "Solaris Urbino 18 Plug-In HYBRID #2524-2535",
+      "author": "Der Omnibussimulator 2",
+      "categories": [
+        "malowanie"
+      ],
+      "versions": [
+        {
+          "date": "2026-10-18",
+          "description": "Kontynuacja paczki malowań do pierwszej, drugiej i części trzeciej transzy hybryd. (Wgrać do Texture/Rep FL/SU18_4D/Hybrid). Klucz: iK5x6aObME-YtpKXLyI3Fg",
+          "description_en": "Continuation of the livery pack for the first, second and part of the third batch of hybrids. (Install into Texture/Rep FL/SU18_4D/Hybrid). Key: iK5x6aObME-YtpKXLyI3Fg",
+          "media": {
+            "type": "image",
+            "src": "image/mody1.avif",
+            "alt": "Solaris Urbino 18 Hybrid"
+          },
+          "downloads": [
+            {
+              "label": "Aktualna paczka (MEGA)",
+              "label_en": "Current pack (MEGA)",
+              "url": "https://mega.nz/folder/AAhSQYoI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trollino-12mb-3888-3891",
+      "title": "Solaris Trollino 12 MB #3888-3891",
+      "author": "Der Omnibussimulator 2",
+      "categories": [
+        "malowanie"
+      ],
+      "versions": [
+        {
+          "date": "2026-10-17",
+          "description": "Malowania Solaris Trollino 12 MB #3888-3891. Klucz: _Fj6HgSgYvbPO53vWZdllw",
+          "description_en": "Liveries for Solaris Trollino 12 MB #3888-3891. Key: _Fj6HgSgYvbPO53vWZdllw",
+          "media": {
+            "type": "image",
+            "src": "image/mody2.avif",
+            "alt": "Solaris Trollino 12 MB"
+          },
+          "downloads": [
+            {
+              "label": "Aktualna paczka (MEGA)",
+              "label_en": "Current pack (MEGA)",
+              "url": "https://mega.nz/folder/hYBSEKpB"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "urbino-12-electric-4028-4032",
+      "title": "Solaris Urbino 12 electric 4028-4032",
+      "author": "Pro_ziomek",
+      "categories": [
+        "malowanie"
+      ],
+      "versions": [
+        {
+          "date": "2026-10-06",
+          "description": "Malowania dla elektryków 12 m 4028-4032 (ostatnia tercja Solarisów 12 electric dla MPK Lublin, dostawa 2022). Posiadają pulpit z zegarami cyfrowymi. Malowania wzorowane na Radomskiej lakierni (wozy 4001-4006).",
+          "description_en": "Liveries for the 12 m electric buses 4028-4032 (the last third of the Solaris 12 electric buses for MPK Lublin, delivered in 2022). They have a dashboard with digital gauges. Liveries modeled on the Radom paint shop (vehicles 4001-4006).",
+          "media": {
+            "type": "image",
+            "src": "image/mody3.avif",
+            "alt": "Solaris Urbino 12 electric"
+          },
+          "downloads": [
+            {
+              "label": "Aktualna paczka (MEGA)",
+              "label_en": "Current pack (MEGA)",
+              "url": "https://mega.nz/file/VokmRSAL#kJmfrN5lbPWMWDSkce2ZouQlYQUS0PwrYuvLtNrFpn8"
+            }
+          ]
+        }
       ]
     }
   ]
