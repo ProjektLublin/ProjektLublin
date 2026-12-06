@@ -6,6 +6,7 @@ import { $, $$, esc, fmt, pct, reducedMotion } from '../core/dom.js';
 import { t, pick, currentLang, DEFAULT_LANG, onLangChange } from '../core/i18n.js';
 import { onRoute } from '../core/router.js';
 import { fetchProgress } from './progress-data.js';
+import { initGalleryGrid } from '../ui/gallery.js';
 
 const PROGRESS_COLORS = ['red', 'orange', 'green'];                         // kolejność rysowania (zielona na wierzchu)
 const PROGRESS_STROKE = { red: '#ef2b2b', orange: '#ff7a1a', green: '#22c55e' };
@@ -78,6 +79,18 @@ function progressLineHtml(ln, i) {
     </div>
   </div>` : '';
 
+  // galeria pod zdjęciem trasy – ta sama mozaika co w zakładce „Galeria"; pierwsze zdjęcie = duże
+  const gallery = ln.gallery.length ? `<div class="hgal progress-gallery"><div class="hgal-grid" role="group" aria-label="${esc(t('gallery.title'))}">${ln.gallery.map(ph => {
+    const title = pick(ph, 'title');
+    return `<figure class="card hgal-card" tabindex="0" role="button">
+      <div class="media">
+        <img loading="lazy" decoding="async" draggable="false" src="${esc(ph.src)}" alt="${esc(pick(ph, 'alt') || title)}">
+        <div class="ph"><svg class="icon"><use href="#i-image"/></svg><span>${esc(t('common.noPreview'))}</span></div>
+      </div>
+      ${title ? `<figcaption class="body"><h3>${esc(title)}</h3></figcaption>` : ''}
+    </figure>`;
+  }).join('')}</div></div>` : '';
+
   const items = (arr) => arr.map(it => `<li>${fmt(itemText(it))}</li>`).join('');
 
   return `<div class="progress-line">
@@ -105,6 +118,7 @@ function progressLineHtml(ln, i) {
         <ul class="task-list todo-list">${items(ln.todo)}</ul>
       </div>
     </div>
+    ${gallery}
   </div>`;
 }
 
@@ -117,6 +131,7 @@ function renderProgress(animate = false) {
     return;
   }
   box.innerHTML = progressData.map(progressLineHtml).join('');
+  $$('.progress-gallery', box).forEach(hg => initGalleryGrid(hg, { shuffle: false }));
   if (isProgressVisible()) updateProgress(animate);
 }
 
