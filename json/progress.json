@@ -53,6 +53,43 @@
     "streets": "Odcinek z utworzonymi ulicami",
     "streets_en": "Section with created streets"
   },
+  "gallery": [
+    {
+      "src": "image/rozwoj/151-1.avif",
+      "alt": "Makowa-Pętla Abramowice",
+      "alt_en": "Makowa-Pętla Abramowice",
+      "title": "Makowa-Pętla Abramowice",
+      "title_en": "Makowa-Pętla Abramowice"
+    },
+    {
+      "src": "image/rozwoj/151-2.avif",
+      "alt": "Mickiewicza-Reja",
+      "alt_en": "Mickiewicza-Reja",
+      "title": "Mickiewicza-Reja",
+      "title_en": "Mickiewicza-Reja"
+    },
+    {
+      "src": "image/rozwoj/151-3.avif",
+      "alt": "Plac Bychawski",
+      "alt_en": "Plac Bychawski",
+      "title": "Plac Bychawski",
+      "title_en": "Plac Bychawski"
+    },
+    {
+      "src": "image/rozwoj/151-4.avif",
+      "alt": "Plac Bychawski",
+      "alt_en": "Plac Bychawski",
+      "title": "Plac Bychawski",
+      "title_en": "Plac Bychawski"
+    },
+    {
+      "src": "image/rozwoj/151-5.avif",
+      "alt": "Dąbrowska-Kraszewskiego",
+      "alt_en": "Dąbrowska-Kraszewskiego",
+      "title": "Dąbrowska-Kraszewskiego",
+      "title_en": "Dąbrowska-Kraszewskiego"
+    }
+  ],
   "done": [
     {
       "pl": "Wykonanie Ulic na Al.Kraśnickiej",
@@ -79,6 +116,10 @@
     {
       "pl": "Modernizacja AL.Racławickich",
       "en": "Modernization of Al. Racławickie"
+    },
+    {
+      "pl": "Utworzenie ulic na terenie Dworca Lublin",
+      "en": "Creating streets within the Dworzec Lublin station area"
     }
   ]
 }
