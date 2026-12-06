@@ -4,6 +4,7 @@
    Kolejność ma znaczenie: moduły rejestrują się w onLangChange / onRoute w tej kolejności.
    ===================================================================== */
 import { initSmoothScroll } from './ui/smooth-scroll.js';
+import { initSnow } from './ui/snow.js';
 import { initHeader } from './ui/header.js';
 import { initLightbox } from './ui/lightbox.js';
 import { initCarousels } from './ui/carousel.js';
@@ -18,6 +19,7 @@ import { initCoop } from './features/coop.js';
 import('./features/models.js').catch(err => console.error('Modele 3D:', err));
 
 initSmoothScroll();
+initSnow();                   // śnieg przed nagłówkiem – menu odczytuje jego stan
 initHeader();
 initLightbox();
 initCarousels();
