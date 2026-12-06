@@ -1,3 +1,164 @@
+
+      "id": "man-lions-city-ng313-pks-zielona-gora",
+      "title": "MAN Lion's City NG313 - PKS Zielona Góra",
+      "author": "Yuki",
+      "categories": [
+        "malowanie"
+      ],
+      "versions": [
+        {
+          "date": "2026-11-04",
+          "description": "Paczka 4 MANów Lion's city NG313 z PKS Zielona Góra (numery 6108-6111). Wrzucamy oczywiście do A23_3D",
+          "description_en": "Pack of 4 MAN Lion's City NG313 buses from PKS Zielona Góra (fleet numbers 6108-6111). To be placed in A23_3D",
+          "media": {
+            "type": "image",
+            "src": "image/Mod4.11.2026.avif",
+            "alt": "MAN Lion's City NG313 PKS Zielona Góra"
+          },
+          "downloads": [
+            {
+              "label": "Aktualna wersja (Google Drive)",
+              "label_en": "Current version (Google Drive)",
+              "url": "https://drive.google.com/drive/folders/1bMS9OZC8Bt9FwEbnh6dXGnW2PmTzukgm?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solaris-trolino-12-18-III nie wspierany ",
+      "title": "Solaris-Trolino-12-18-III",
+      "author": "Solarisek_3813",
+      "categories": [
+        "pojazd"
+      ],
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-11-02",
+          "description": "Trolejbusy III generacji BETA. Dużo rzeczy jest spierdolonych jak coś nie działa nie pytaj. Twrócy nie ma.",
+          "description_en": "Third-generation trolleybuses, BETA. A lot of things are messed up – if something doesn't work, don't ask. The creator is gone.",
+          "media": [
+            {
+              "type": "image",
+              "src": "TROLINO12-18GENIII/1.avif",
+              "alt": "Solaris Trolino 12 III GEN"
+            },
+            {
+              "type": "image",
+              "src": "TROLINO12-18GENIII/2.avif",
+              "alt": "Solaris Trolino 12 III GEN"
+            },
+            {
+              "type": "image",
+              "src": "TROLINO12-18GENIII/3.avif",
+              "alt": "Solaris Trolino 12 III GEN"
+            }
+          ],
+          "downloads": [
+            {
+              "label": "Aktualna wersja (Google Drive)",
+              "label_en": "Current version (Google Drive)",
+              "url": "https://drive.google.com/file/d/1C0BJFkHtjs_7p8eHCb_iNBhxuuXBh4-k/view?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "siec-trolejbusowa",
+      "title": "Sieć trolejbusowa Projekt Lublin + Trollino IV by GUMOLIT",
+      "title_en": "Projekt Lublin trolleybus network + Trollino IV by GUMOLIT",
+      "author": "GUMOLIT",
+      "categories": [
+        "siec"
+      ],
+      "versions": [
+        {
+          "date": "2026-11-01",
+          "description": "Sieć trolejbusowa ze zwrotnicami, podwieszeniami i wskaźnikami LED poza zajezdnią. Poprawiony przebieg sieci i usunięte stare przewody z wybranych skrzyżowań. HOF-y, zapowiedzi i grupa AI MEGA korzystająca z Trollino 18.",
+          "description_en": "Trolleybus network with switches, suspensions and LED indicators outside the depot. Corrected network routing and old wires removed from selected intersections. HOFs, announcements and the MEGA AI group using the Trollino 18.",
+          "media": {
+            "type": "video",
+            "src": "image/F1HsbtP.mp4",
+            "alt": "Sieć trolejbusowa"
+          },
+          "downloads": [
+            {
+              "label": "wersja archiwalna",
+              "label_en": "Archival version",
+              "url": "https://docs.google.com/uc?export=download&id=1lz8CTv5v6vP9B9DKi6xl839HoJsEwF2w"
+            }
+          ]
+        },
+        {
+          "version": "Wersja 3.5",
+          "version_en": "Version 3.5",
+          "date": "2026-11-09",
+          "description": "Mapa Projekt Lublin 2017 z siecią trolejbusową oraz Trollino 12 i 18 w barwach MPK Lublin, w jednej paczce.\n\n- Zwrotnice sterowane radiowo z kabiny, z wyświetlaczami Elektroline i strzałkami LED.\n- Nowe podwieszenie sieci: liny, wieszaki, odciągi, krzyżownice i izolatory sekcyjne.\n- Trollino 12 (MVP Continental, SRG-7000P) i 18 (MOKI II, SRG-6000P) z R&G ETL.\n- Odbieraki z napędem i dźwiękami, obsługa ręczna linką. Jazda pod siecią i na baterii.\n- Do tego wiele innych poprawek i ulepszeń mapy i pojazdów.\n\nWymagania: Projekt Lublin 2017 3.1 oraz Solaris Urbino IV Pack 0.9.1 (Iwo).",
+          "description_en": "Projekt Lublin 2017 map with a trolleybus network and Trollino 12 and 18 in MPK Lublin colors, in a single package.\n\n- Radio-controlled turnouts from the cab, with Elektroline displays and LED arrows.\n- New network suspension: wires, hangers, guy lines, crossings, and sectional insulators.\n- Trollino 12 (MVP Continental, SRG-7000P) and 18 (MOKI II, SRG-6000P) with R&G ETL.\n- Current collectors with drive and sounds, manual rope operation. Driving under the network and on battery.\n- Plus many other fixes and improvements to the map and vehicles.\n\nRequirements: Projekt Lublin 2017 3.1 and Solaris Urbino IV Pack 0.9.1 (Iwo).",
+          "media": [
+            {
+              "type": "image",
+              "src": "GUMOLIT/GIF.webp",
+              "alt": "Sieć trolejbusowa"
+            },
+            {
+              "type": "image",
+              "src": "image/1.avif",
+              "alt": "Sieć trolejbusowa"
+            },
+            {
+              "type": "image",
+              "src": "GUMOLIT/2.avif",
+              "alt": "Sieć trolejbusowa"
+            },
+            {
+              "type": "image",
+              "src": "GUMOLIT/3.avif",
+              "alt": "Sieć trolejbusowa"
+            }
+          ],
+          "downloads": [
+            {
+              "label": "POBIERZ",
+              "label_en": "DOWNLOAD",
+              "url": "https://drive.google.com/file/d/1t3OZLblKxyDu4Wg61oeTeJLZ1LzsNzSw/view?usp=drive_link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "malowanie-autosan",
+      "title": "Malowanie AUTOSAN",
+      "title_en": "AUTOSAN livery",
+      "author": "65Vajpej",
+      "categories": [
+        "malowanie"
+      ],
+      "versions": [
+        {
+          "date": "2026-11-01",
+          "description": "Na stronie znajdują 3 różne malowania dla Lublina.",
+          "description_en": "The page contains 3 different liveries for Lublin.",
+          "media": {
+            "type": "image",
+            "src": "image/autosqn.avif",
+            "alt": "Malowanie AUTOSAN"
+          },
+          "downloads": [
+            {
+              "label": "Pobierz ze strony autora",
+              "label_en": "Download from the author's website",
+              "url": "https://vajpej.github.io/omsi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "easyiomsi",
       "title": "Easyiomsi",
       "author": "Zetii",
       "categories": [
@@ -30,81 +191,13 @@
       "title": "Solaris Urbino 18 Plug-In HYBRID #2524-2535",
       "author": "Der Omnibussimulator 2",
       "categories": [
-        "malowanie"
-      ],
-      "versions": [
-        {
-          "date": "2026-10-18",
-          "description": "Kontynuacja paczki malowań do pierwszej, drugiej i części trzeciej transzy hybryd. (Wgrać do Texture/Rep FL/SU18_4D/Hybrid). Klucz: iK5x6aObME-YtpKXLyI3Fg",
-          "description_en": "Continuation of the livery pack for the first, second and part of the third batch of hybrids. (Install into Texture/Rep FL/SU18_4D/Hybrid). Key: iK5x6aObME-YtpKXLyI3Fg",
-          "media": {
-            "type": "image",
-            "src": "image/mody1.avif",
-            "alt": "Solaris Urbino 18 Hybrid"
-          },
-          "downloads": [
-            {
-              "label": "Aktualna paczka (MEGA)",
-              "label_en": "Current pack (MEGA)",
-              "url": "https://mega.nz/folder/AAhSQYoI"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "trollino-12mb-3888-3891",
-      "title": "Solaris Trollino 12 MB #3888-3891",
-      "author": "Der Omnibussimulator 2",
-      "categories": [
-        "malowanie"
-      ],
-      "versions": [
-        {
-          "date": "2026-10-17",
-          "description": "Malowania Solaris Trollino 12 MB #3888-3891. Klucz: _Fj6HgSgYvbPO53vWZdllw",
-          "description_en": "Liveries for Solaris Trollino 12 MB #3888-3891. Key: _Fj6HgSgYvbPO53vWZdllw",
-          "media": {
-            "type": "image",
-            "src": "image/mody2.avif",
-            "alt": "Solaris Trollino 12 MB"
-          },
-          "downloads": [
-            {
-              "label": "Aktualna paczka (MEGA)",
-              "label_en": "Current pack (MEGA)",
-              "url": "https://mega.nz/folder/hYBSEKpB"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "urbino-12-electric-4028-4032",
-      "title": "Solaris Urbino 12 electric 4028-4032",
-      "author": "Pro_ziomek",
-      "categories": [
-        "malowanie"
-      ],
-      "versions": [
-        {
-          "date": "2026-10-06",
-          "description": "Malowania dla elektryków 12 m 4028-4032 (ostatnia tercja Solarisów 12 electric dla MPK Lublin, dostawa 2022). Posiadają pulpit z zegarami cyfrowymi. Malowania wzorowane na Radomskiej lakierni (wozy 4001-4006).",
-          "description_en": "Liveries for the 12 m electric buses 4028-4032 (the last third of the Solaris 12 electric buses for MPK Lublin, delivered in 2022). They have a dashboard with digital gauges. Liveries modeled on the Radom paint shop (vehicles 4001-4006).",
-          "media": {
-            "type": "image",
-            "src": "image/mody3.avif",
-            "alt": "Solaris Urbino 12 electric"
-          },
-          "downloads": [
-            {
-              "label": "Aktualna paczka (MEGA)",
-              "label_en": "Current pack (MEGA)",
-              "url": "https://mega.nz/file/VokmRSAL#kJmfrN5lbPWMWDSkce2ZouQlYQUS0PwrYuvLtNrFpn8"
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
+
+Search History
+Manage Chats
+Manage Folders
+Manage Prompts
+Media Gallery
+AI Toolbox - hover for quick access, click to open Command Palette2m agoFREEClick to launch, right-click to change
+100%
+Context
+Context window is nearly full
