@@ -1,6 +1,6 @@
 /* =====================================================================
    features/progress-data.js – wczytywanie i czyszczenie json/progress.json
-   Format: jedna linia  { line, route, legend, done, todo }
+   Format: jedna linia  { line, route, legend, gallery?, done, todo }
            albo wiele   { legend (wspólna, opcjonalna), lines: [ { line, route, legend?, done, todo }, … ] }
    Teksty: pole + wersja *_en (line.name/name_en, legend.completed/completed_en…),
            a elementy list done/todo to { pl, en } (lub zwykły tekst).
@@ -34,6 +34,19 @@ const sanitizePoint = (p) => {
   };
 };
 
+// zdjęcie galerii: { src, alt, alt_en, title, title_en } albo sam adres
+const sanitizePhoto = (x) => {
+  if (typeof x === 'string') x = { src: x };
+  if (!x || typeof x !== 'object') return null;
+  const src = safeMedia(x.src);
+  if (!src) return null;
+  return {
+    src,
+    alt: str(x.alt, 200), alt_en: str(x.alt_en, 200),
+    title: str(x.title, 80), title_en: str(x.title_en, 80)
+  };
+};
+
 const sanitizeLine = (d, shared) => {
   if (!d || typeof d !== 'object') return null;
   const ln = d.line && typeof d.line === 'object' ? d.line : {};
@@ -59,6 +72,7 @@ const sanitizeLine = (d, shared) => {
       points: (Array.isArray(rt.points) ? rt.points : []).slice(0, 50).map(sanitizePoint).filter(Boolean),
       progress: { red: pct(rt.progressRed), orange: pct(rt.progressOrange), green: pct(rt.progressGreen) }
     },
+    gallery: (Array.isArray(d.gallery) ? d.gallery : []).slice(0, 24).map(sanitizePhoto).filter(Boolean),
     done: list(d.done),
     todo: list(d.todo)
   };
