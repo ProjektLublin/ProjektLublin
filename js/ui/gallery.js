@@ -12,8 +12,32 @@
 import { $, $$, reducedMotion } from '../core/dom.js';
 import { openLightbox, isLightboxOpen } from './lightbox.js';
 
+let opener = null;           // karta, z której otwarto lightbox (wspólna dla wszystkich galerii)
+let lbWatching = false;
+
+// po zamknięciu lightboxa fokus wraca na kartę, z której go otwarto (jeden obserwator na stronę)
+function watchLightbox() {
+  if (lbWatching) return;
+  const lbEl = $('#lightbox');
+  if (!lbEl || !('MutationObserver' in window)) return;
+  lbWatching = true;
+  new MutationObserver(() => {
+    if (opener && !isLightboxOpen()) {
+      const c = opener;
+      opener = null;
+      if (c.isConnected) c.focus({ preventScroll: true });
+    }
+  }).observe(lbEl, { attributes: true, attributeFilter: ['class'] });
+}
+
+// zakładka „Galeria": losowa kolejność
 export function initGallery() {
   const hg = $('#hgal');
+  if (hg) initGalleryGrid(hg, { shuffle: true });
+}
+
+// dowolna mozaika .hgal (używana też w zakładce Rozwój – tam bez losowania, kolejność z JSON-a)
+export function initGalleryGrid(hg, { shuffle = true } = {}) {
   if (!hg) return;
   const grid = $('.hgal-grid', hg);
   if (!grid) return;
@@ -23,13 +47,15 @@ export function initGallery() {
   const n = cards.length;
 
   /* ---------- losowa kolejność (Fisher–Yates), jedno wstawienie do DOM ---------- */
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [cards[i], cards[j]] = [cards[j], cards[i]];
+  if (shuffle) {
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    const frag = document.createDocumentFragment();
+    cards.forEach(c => frag.appendChild(c));
+    grid.appendChild(frag);
   }
-  const frag = document.createDocumentFragment();
-  cards.forEach(c => frag.appendChild(c));
-  grid.appendChild(frag);
 
   /* ---------- roving tabindex: jeden Tab wchodzi w galerię, drugi z niej wychodzi ---------- */
   let current = cards[0];
@@ -115,7 +141,6 @@ export function initGallery() {
   }
 
   /* ---------- lightbox: klik / Enter / Spacja ---------- */
-  let opener = null;
   const openCard = (card) => {
     const img = card.querySelector('.media img');
     if (!img) return;                                   // brak pliku – nie ma co powiększać
@@ -127,17 +152,7 @@ export function initGallery() {
     if (card) openCard(card);
   });
 
-  // po zamknięciu lightboxa fokus wraca na kartę, z której go otwarto
-  const lbEl = $('#lightbox');
-  if (lbEl && 'MutationObserver' in window) {
-    new MutationObserver(() => {
-      if (opener && !isLightboxOpen()) {
-        const c = opener;
-        opener = null;
-        c.focus({ preventScroll: true });
-      }
-    }).observe(lbEl, { attributes: true, attributeFilter: ['class'] });
-  }
+  watchLightbox();
 
   /* ---------- klawiatura: strzałki poruszają się po siatce zgodnie z jej wyglądem ---------- */
   const neighbor = (from, key) => {
