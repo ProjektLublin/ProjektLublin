@@ -33,6 +33,35 @@
   ],
   "mods": [
     {
+      "id": "trolejbus-ursus-t70116-ai",
+      "title": "Trolejbus Ursus T70116 AI",
+      "title_en": "Ursus T70116 AI trolleybus",
+      "author": "Konrad Choroszucha",
+      "categories": [
+        "ai"
+      ],
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-10",
+          "description": "Witajcie po długiej przerwie. Wracamy do was z małym smaczkiem, co byście nie myśleli, że prace są zawieszone, albo co gorsza, porzucone. Tym razem proponujemy małe urozmaicenie w postaci trajtka Ursus T70116 jako kolejnego modelu AI.",
+          "description_en": "Hello after a long break. We're back with a little treat, so you don't think the work has been suspended or, even worse, abandoned. This time we're offering a small addition: the Ursus T70116 trolleybus as another AI model.",
+          "media": {
+            "type": "image",
+            "src": "image/mody/Bogdan/Aibogdan.avif",
+            "alt": "Trolejbus Ursus T70116 AI"
+          },
+          "downloads": [
+            {
+              "label": "Pobierz ze strony projektu",
+              "label_en": "Download from the project website",
+              "url": "https://omsiprojektlublin.wordpress.com/2019/10/08/trolejbus-ursus-t70116-ai/"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "trollino-18md-powirtualnymlublinie",
       "title": "Trollino 18MD",
       "title_en": "Trollino 18MD",
