@@ -1,0 +1,173 @@
+/* =====================================================================
+   css/extras.css – Poradniki + licznik pobrań modów
+   Ładowany PO christmas.css. Korzysta z tych samych zmiennych
+   (--line, --muted, --accent…), więc działa w każdym motywie.
+   ===================================================================== */
+
+/* ---------- Poradniki: lista ---------- */
+.guides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.guide {
+  display: flex;
+  gap: 18px;
+  padding: 24px 26px;
+}
+
+.guide:hover {
+  transform: translateY(-3px);
+}
+
+/* cały box jako link */
+a.guide.is-link {
+  color: inherit;
+  cursor: pointer;
+}
+
+a.guide.is-link:hover {
+  border-color: var(--line-2);
+  box-shadow: 0 16px 36px -18px #0000008c;
+}
+
+a.guide.is-link:hover .guide-open {
+  border-color: var(--accent);
+}
+
+a.guide.is-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.guide-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.guide-ic .icon {
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+}
+
+.guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.guide h3 {
+  font-size: 1.2rem;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+}
+
+.guide .meta {
+  flex-wrap: wrap;
+  gap: 7px 14px;
+}
+
+.guide .meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide .meta b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.guide-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide p {
+  color: var(--muted);
+  font-size: .95rem;
+  white-space: pre-line;
+}
+
+.guide .btn {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 10px 16px;
+}
+
+.guides .mod-empty {
+  grid-column: 1 / -1;
+}
+
+/* ikona przy „Poradnikach" w menu z kropkami */
+.more-panel a.more-item {
+  color: var(--text);
+}
+
+@media (max-width: 760px) {
+  .guides {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .guide {
+    padding: 20px;
+    gap: 14px;
+  }
+
+  .guide-ic {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ---------- Licznik pobrań ---------- */
+.dl-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dl-count[hidden] {
+  display: none;
+}
+
+.dl-count .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+.dl-count b {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* w wierszu karty: obok daty, przycisk zostaje po prawej */
+.mod .row .dl-count {
+  margin-right: auto;
+}
+
+.mm-head .dl-count {
+  align-self: flex-start;
+}
