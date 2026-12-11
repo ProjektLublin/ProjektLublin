@@ -171,3 +171,10 @@ a.guide.is-link:focus-visible {
 .mm-head .dl-count {
   align-self: flex-start;
 }
+
+/* ---------- Poradniki w głównym menu – tylko na telefonie ---------- */
+@media (min-width: 861px) {
+  .nav a.nav-mobile-only {
+    display: none;
+  }
+}
