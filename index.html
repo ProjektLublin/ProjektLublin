@@ -139,11 +139,12 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
       <a href="#wspolpraca"><svg class="icon"><use href="#i-link"/></svg><span data-i18n="nav.coop">Współpraca</span></a>
       <a href="#galeria"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="nav.gallery">Galeria</span></a>
       <a href="#info"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="nav.info">Info</span></a>
+      <!-- Poradniki: na telefonie w głównej liście zakładek, na komputerze w menu „⋯" -->
+      <a class="nav-mobile-only" href="#poradniki"><svg class="icon"><use href="#i-book"/></svg><span data-g="menu">Poradniki</span></a>
 
       <!-- Widoczne tylko na mobile: to, co na desktopie jest w osobnych przyciskach -->
       <div class="nav-extra">
         <a class="nav-discord" href="https://discord.gg/DWz5tAW4T4" target="_blank" rel="noopener noreferrer"><svg class="icon fill"><use href="#i-discord"/></svg>Discord</a>
-        <a class="nav-guides" href="#poradniki"><svg class="icon"><use href="#i-book"/></svg><span data-g="menu">Poradniki</span></a>
         <button class="nav-item" type="button" data-act="lang" aria-label="Zmień język" data-i18n-attr="aria-label:common.changeLanguage"><svg class="flag lang-flag" aria-hidden="true"><use href="#i-flag-gb"/></svg><span class="lang-label">EN</span></button>
         <button class="nav-item" type="button" data-act="theme" aria-label="Zmień motyw" data-i18n-attr="aria-label:common.changeTheme">
           <svg class="icon i-moon"><use href="#i-moon"/></svg>
@@ -575,5 +576,6 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
 <script type="module" src="js/main.js"></script>
 <script type="module" src="js/features/guides.js"></script>
 <script type="module" src="js/features/download-counter.js"></script>
+<script type="module" src="js/features/mod-modal-nav.js"></script>
 </body>
 </html>
