@@ -9,6 +9,7 @@ import {
 import { initI18n } from './core/core.js';
 import { initMods, loadMods, initModModal, initModModalNav, initDownloadCounter } from './features/mods.js';
 import { initPosts, loadPosts, initProgress, loadProgress, initCoop, initGuides } from './features/pages.js';
+import { initNews } from './features/news.js';
 import('./features/models.js').catch(err => console.error('Modele 3D:', err));
 
 initSmoothScroll();
@@ -22,6 +23,7 @@ initProgress();
 initMods();
 initModModal();
 initCoop();
+initNews();
 
 initRouter();                 // strona od razu, bez czekania na dane
 initGuides();

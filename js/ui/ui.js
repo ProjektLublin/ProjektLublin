@@ -700,6 +700,13 @@ const TXT = {
   on:        { pl: 'Wł.',              en: 'On' },
   off:       { pl: 'Wył.',             en: 'Off' }
 };
+Object.assign(TXT, {
+  about:       { pl: 'O nas',        en: 'About us' },
+  guides:      { pl: 'Poradniki',    en: 'Guides' },
+  news:        { pl: 'Co nowego',    en: "What's new" },
+  newsEyebrow: { pl: 'Aktualizacje', en: 'Updates' },
+  newsLead:    { pl: 'Zmiany i ogłoszenia od twórców projektu.', en: 'Changes and announcements from the team.' }
+});
 const tx = (k) => TXT[k][currentLang === 'en' ? 'en' : 'pl'];
 
 // kolor paska przeglądarki (mobile): normalny = jak dotąd (#000), świąteczny = granat / lodowy
@@ -790,8 +797,30 @@ export function initHeader() {
     menuIcon(nav.classList.contains('open'));
   });
 
-  // po każdej zmianie strony zamknij oba menu
+  /* ---------- Rozwijane menu: Download, Info ---------- */
+  const dds = $$('.dd');
+  const setDd = (dd, open) => {
+    dd.classList.toggle('open', open);
+    $('.dd-btn', dd).setAttribute('aria-expanded', String(open));
+  };
+  const closeDds = (except) => dds.forEach(d => { if (d !== except) setDd(d, false); });
+  dds.forEach(dd => $('.dd-btn', dd).addEventListener('click', () => {
+    closeDds(dd);
+    setDd(dd, !dd.classList.contains('open'));
+  }));
+  document.addEventListener('click', (e) => {
+    const inside = e.target.closest('.dd');
+    closeDds(e.target.closest('.dd-panel a') ? null : inside);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = $('.dd.open');
+    if (open) { closeDds(); $('.dd-btn', open).focus(); }
+  });
+
+  // po każdej zmianie strony zamknij wszystkie menu
   onRoute(() => {
+    closeDds();
     nav.classList.remove('open');
     menuIcon(false);
     setMore(false);
@@ -814,6 +843,7 @@ export const { onRoute, route, initRouter } = (() => {
     const target = pages.find(p => p.id === 'page-' + id) || $('#page-glowna');
     pages.forEach(p => p.classList.toggle('show', p === target));
     $$('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + target.id.slice(5)));
+    $$('.dd').forEach(d => d.classList.toggle('current', !!$('a.active', d)));
     hooks.forEach(fn => fn(target));
     jumpTo(0);   // zmiana zakładki = od razu na górę (bez animacji)
   }
