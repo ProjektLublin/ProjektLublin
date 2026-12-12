@@ -73,8 +73,8 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
 <link rel="stylesheet" href="css/bundle.min.css">
 <link rel="stylesheet" href="css/christmas.css">
 <link rel="stylesheet" href="css/extras.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Nunito:wght@600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Nunito:wght@600&display=swap"></noscript>
 </head>
 <body>
 
@@ -133,15 +133,19 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
     <a class="logo" href="#glowna"><img id="logoImg" fetchpriority="high" decoding="async" alt="Metaliczne logo Projekt Lublin" data-i18n-attr="alt:common.logoAlt" src="image/czapa.avif" width="1013" height="448" style="width: 50%; height: auto; max-width: 2000px;"></a>
 
     <nav class="nav" id="nav">
-      <a href="#download"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="nav.download">Download</span></a>
+      <a class="nav-download" href="#download"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="nav.download">Download</span></a>
       <a href="#mod"><svg class="icon"><use href="#i-mod"/></svg><span data-i18n="nav.mods">MODY</span></a>
       <a href="#rozwoj"><svg class="icon"><use href="#i-dev"/></svg><span data-i18n="nav.progress">Rozwój</span></a>
       <a href="#wspolpraca"><svg class="icon"><use href="#i-link"/></svg><span data-i18n="nav.coop">Współpraca</span></a>
       <a href="#galeria"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="nav.gallery">Galeria</span></a>
-      <a href="#info"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="nav.info">Info</span></a>
-      <!-- Poradniki: na telefonie w głównej liście zakładek, na komputerze w menu „⋯" -->
-      <a class="nav-mobile-only" href="#poradniki"><svg class="icon"><use href="#i-book"/></svg><span data-g="menu">Poradniki</span></a>
-
+      <div class="dd dd-info">
+        <button class="dd-btn" type="button" aria-expanded="false" aria-controls="dd-info"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="nav.info">Info</span><svg class="icon dd-caret" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <div class="dd-panel" id="dd-info"><div class="dd-in"><div class="dd-list">
+            <a href="#info"><svg class="icon"><use href="#i-users"/></svg><span data-lbl="about">O nas</span></a>
+            <a href="#poradniki"><svg class="icon"><use href="#i-book"/></svg><span data-lbl="guides">Poradniki</span></a>
+            <a href="#nowosci"><svg class="icon"><use href="#i-cal"/></svg><span data-lbl="news">Co nowego</span></a>
+        </div></div></div>
+      </div>
       <!-- Widoczne tylko na mobile: to, co na desktopie jest w osobnych przyciskach -->
       <div class="nav-extra">
         <a class="nav-discord" href="https://discord.gg/DWz5tAW4T4" target="_blank" rel="noopener noreferrer"><svg class="icon fill"><use href="#i-discord"/></svg>Discord</a>
@@ -173,8 +177,6 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
           <svg class="icon"><use href="#i-dots"/></svg>
         </button>
         <div class="more-panel" id="morePanel">
-          <a class="more-item" href="#poradniki"><svg class="icon"><use href="#i-book"/></svg><span data-g="menu">Poradniki</span></a>
-          <div class="more-sep" role="separator"></div>
           <button class="more-item" id="langBtn" type="button" aria-label="Zmień język" data-i18n-attr="aria-label:common.changeLanguage">
             <svg class="flag lang-flag" id="langFlag" aria-hidden="true"><use href="#i-flag-gb"/></svg><span class="lang-label" id="langLabel">EN</span>
           </button>
@@ -257,12 +259,12 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
         · <span data-i18n="download.archive.v2.line156">dodano nową linię – 156</span><br>
         · <span data-i18n="download.archive.v2.route55">zaktualizowano trasę linii 55</span><br>
         · <span data-i18n="download.archive.v2.surroundings">zaktualizowano otoczenie, stan na 2017/2018 rok.</span></p></div>
-      <a class="btn ghost" href="https://drive.google.com/open?id=1BufN91J4SF_T0DEdlpeOVboKchWGx-es" aria-label="Pobierz" data-i18n-attr="aria-label:common.download"><svg class="icon"><use href="#i-download"/></svg></a>
+      <a class="btn ghost" href="https://drive.google.com/open?id=1BufN91J4SF_T0DEdlpeOVboKchWGx-es"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="common.download">Pobierz</span></a>
     </div>
     <div class="card ver">
       <span class="tag">v1.0</span>
       <div class="txt"><h4>Projekt Lublin 1.0</h4><p><span data-i18n="download.archive.releaseDate">Data wydania</span> 2013<br> · <span data-i18n="download.archive.v1.line55">Dodano linię 55</span></p></div>
-      <a class="btn ghost" href="https://mega.nz/#!iREF1ZDT!QGIcBx_Pm7yJvBmMnStib53HQ4yHY2uN7pkcHFQOJ9g" aria-label="Pobierz" data-i18n-attr="aria-label:common.download"><svg class="icon"><use href="#i-download"/></svg></a>
+      <a class="btn ghost" href="https://mega.nz/#!iREF1ZDT!QGIcBx_Pm7yJvBmMnStib53HQ4yHY2uN7pkcHFQOJ9g"><svg class="icon"><use href="#i-download"/></svg><span data-i18n="common.download">Pobierz</span></a>
     </div>
   </div>
 </section>
@@ -489,6 +491,16 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
 
   <!-- Lista poradników jest wczytywana z pliku json/poradniki.json przez js/features/guides.js -->
   <div class="guides" id="guidesList"></div>
+</section>
+
+<section class="page" id="page-nowosci">
+  <div class="page-head">
+    <div class="eyebrow"><svg class="icon"><use href="#i-cal"/></svg><span data-lbl="newsEyebrow">Aktualizacje</span></div>
+    <h1 data-lbl="news">Co nowego</h1>
+    <p data-lbl="newsLead">Zmiany i ogłoszenia od twórców projektu.</p>
+  </div>
+  <!-- Wpisy z pliku json/nowosci.json (js/features/news.js) -->
+  <div class="news" id="newsList" aria-live="polite"></div>
 </section>
 
 <section class="page" id="page-info">
