@@ -1,0 +1,447 @@
+/* =====================================================================
+   css/christmas.css – zimowy motyw świąteczny
+   Ładowany PO bundle.min.css
+
+   Skórka: <html data-skin="winter|normal">
+   Niezależna od data-theme (dark/light).
+
+   Kolorystyka inspirowana openOMSI:
+   Dark Slate / Teal
+   ===================================================================== */
+
+/* ---------- Płynne przejścia kolorów ---------- */
+
+@property --aur-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0);
+}
+
+@property --aur-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0);
+}
+
+@property --frost {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0);
+}
+
+html {
+  transition:
+    --aur-1 .6s var(--ease),
+    --aur-2 .6s var(--ease),
+    --frost .6s var(--ease);
+}
+
+
+/* =====================================================================
+   PALETA DARK – openOMSI inspired
+   ===================================================================== */
+
+[data-skin=winter][data-theme=dark] {
+  --bg: #0A1216;
+  --bg-2: #0D171B;
+  --card: #121C22;
+
+  --line: #26363D;
+  --line-2: #34474F;
+
+  --text: #EDF3F5;
+  --muted: #91A6AD;
+
+  --invert: #EDF3F5;
+  --on-invert: #0A1216;
+
+  --accent: #A6C8D2;
+  --on-accent: #0A1216;
+  --sb: #34474F;
+
+  --glow-rgb: 105, 160, 175;
+  --glow-a: .12;
+
+  --aur-1: rgba(95, 155, 170, .13);
+  --aur-2: rgba(105, 175, 185, .045);
+
+  --frost: rgba(190, 220, 225, .35);
+}
+
+
+/* =====================================================================
+   PALETA LIGHT – chłodny jasny motyw
+   ===================================================================== */
+
+[data-skin=winter][data-theme=light] {
+  --bg: #EEF3F4;
+  --bg-2: #E3ECEE;
+  --card: #F7FAFA;
+
+  --line: #D0DFE2;
+  --line-2: #B7CDD2;
+
+  --text: #14262C;
+  --muted: #627B83;
+
+  --invert: #14262C;
+  --on-invert: #F4F8F9;
+
+  --accent: #347F91;
+  --on-accent: #FFFFFF;
+  --sb: #A8BEC4;
+
+  --glow-rgb: 100, 160, 175;
+  --glow-a: .13;
+
+  --aur-1: rgba(110, 175, 190, .17);
+  --aur-2: rgba(140, 195, 205, .10);
+
+  --frost: rgba(90, 150, 165, .30);
+}
+
+
+/* =====================================================================
+   MODALE I NAKŁADKI
+   ===================================================================== */
+
+[data-skin=winter][data-theme=dark] .mod-modal-box {
+  background: #101B20F0;
+}
+
+[data-skin=winter][data-theme=light] .mod-modal-box {
+  background: #F4F8F9F0;
+}
+
+[data-skin=winter] .mod-modal {
+  background: #030B0FCC;
+}
+
+[data-skin=winter] .lightbox {
+  background: #03090DED;
+}
+
+[data-skin=winter] ::selection {
+  background: rgba(166, 200, 210, .30);
+}
+
+
+/* =====================================================================
+   PRZYCISKI POBIERANIA – hover tylko zmienia kolor (bez glow)
+   Download (karty + archiwum), MODY (przycisk na karcie)
+   oraz pliki do pobrania w oknie moda. Tylko data-skin=winter.
+   ===================================================================== */
+
+[data-skin=winter] .dl .btn,
+[data-skin=winter] .ver .btn,
+[data-skin=winter] .mod .mod-open,
+[data-skin=winter] .mm-item {
+  transition:
+    transform .2s var(--ease),
+    opacity .2s,
+    background-color .25s var(--ease),
+    border-color .25s var(--ease),
+    color .25s var(--ease);
+}
+
+[data-skin=winter] .dl .btn:hover,
+[data-skin=winter] .ver .btn:hover,
+[data-skin=winter] .mod .mod-open:hover,
+[data-skin=winter] .mm-item:hover,
+[data-skin=winter] .dl .btn:focus-visible,
+[data-skin=winter] .ver .btn:focus-visible,
+[data-skin=winter] .mm-item:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  opacity: 1;
+}
+
+[data-skin=winter] .mm-item:hover .icon,
+[data-skin=winter] .mm-item:focus-visible .icon {
+  color: var(--on-accent);
+}
+
+
+/* =====================================================================
+   TŁO – delikatna chłodna poświata
+   ===================================================================== */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      75% 46% at 50% -8%,
+      var(--aur-1),
+      transparent 72%
+    ),
+    radial-gradient(
+      55% 42% at 108% 10%,
+      var(--aur-2),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 36% at 50% 114%,
+      var(--aur-2),
+      transparent 75%
+    );
+}
+
+
+/* =====================================================================
+   LINIA SZRONU POD NAGŁÓWKIEM
+   ===================================================================== */
+
+header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--frost) 30%,
+    var(--frost) 70%,
+    transparent
+  );
+}
+
+
+/* =====================================================================
+   ŚNIEG – canvas tworzony w js/ui/snow.js
+   ===================================================================== */
+
+#snowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+
+  pointer-events: none;
+  opacity: 0;
+
+  transition: opacity .9s var(--ease);
+}
+
+#snowCanvas.on {
+  opacity: 1;
+}
+
+@media print {
+  #snowCanvas,
+  body::before {
+    display: none;
+  }
+}
+
+
+/* =====================================================================
+   PŁYNNE PRZEŁĄCZANIE MOTYWÓW
+   Klasa dodawana na ~0,7 s przez header.js
+   ===================================================================== */
+
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition-property:
+    background-color,
+    border-color,
+    color,
+    fill,
+    stroke,
+    box-shadow,
+    outline-color;
+
+  transition-duration: .55s;
+  transition-timing-function: var(--ease);
+  transition-delay: 0s;
+}
+
+
+/* =====================================================================
+   MENU WIĘCEJ / HAMBURGER
+   ===================================================================== */
+
+.more-panel {
+  min-width: 272px;
+}
+
+.more-item > span,
+.nav-item > span {
+  white-space: nowrap;
+}
+
+.more-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line);
+}
+
+
+/* =====================================================================
+   WYBÓR MOTYWU
+   ===================================================================== */
+
+.skin-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px 6px;
+}
+
+.nav-extra .skin-pick {
+  padding: 10px 14px 6px;
+}
+
+.skin-label {
+  font: 600 .7rem var(--display);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+
+/* =====================================================================
+   PRZEŁĄCZNIK DARK / LIGHT
+   ===================================================================== */
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+
+  border: 1px solid var(--line);
+  border-radius: 11px;
+
+  background: var(--bg);
+}
+
+.seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  min-height: 36px;
+  padding: 0 10px;
+
+  border: 0;
+  border-radius: 8px;
+
+  background: transparent;
+  color: var(--muted);
+
+  font: 500 .86rem var(--display);
+  cursor: pointer;
+
+  transition:
+    background .2s,
+    color .2s;
+}
+
+.seg-btn:hover {
+  color: var(--text);
+}
+
+.seg-btn[aria-pressed=true] {
+  background: var(--invert);
+  color: var(--on-invert);
+}
+
+.seg-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+
+
+/* =====================================================================
+   FOCUS / ACCESSIBILITY
+   ===================================================================== */
+
+.seg-btn:focus-visible,
+.more-item:focus-visible,
+.nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+
+/* =====================================================================
+   PRZEŁĄCZNIK ŚNIEGU
+   ===================================================================== */
+
+.sw-state {
+  margin-left: auto;
+  min-width: 2.4em;
+
+  text-align: right;
+  font-size: .75rem;
+  color: var(--muted);
+}
+
+.switch {
+  flex: none;
+  position: relative;
+
+  width: 34px;
+  height: 20px;
+
+  border-radius: 99px;
+  background: var(--line-2);
+
+  transition: background .25s var(--ease);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+
+  top: 3px;
+  left: 3px;
+
+  width: 14px;
+  height: 14px;
+
+  border-radius: 50%;
+  background: #FFFFFF;
+
+  box-shadow: 0 1px 3px #0005;
+
+  transition: transform .25s var(--ease);
+}
+
+[aria-checked=true] > .switch {
+  background: var(--accent);
+}
+
+[aria-checked=true] > .switch::after {
+  transform: translateX(14px);
+}
+
+
+/* =====================================================================
+   REDUCED MOTION
+   ===================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+
+  #snowCanvas,
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}
