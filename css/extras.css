@@ -178,3 +178,113 @@ a.guide.is-link:focus-visible {
     display: none;
   }
 }
+
+/* ---------- Rozwijane menu Info (wygląd jak pozostałe zakładki) ---------- */
+.dd { position: relative; }
+.dd-btn {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 14px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer;
+  font: 500 .95rem Arial, Helvetica, system-ui, sans-serif; transition: color .2s, background-color .2s;
+}
+.dd-btn:hover, .dd.open > .dd-btn, .dd.current > .dd-btn { color: var(--text); background: var(--bg-2); }
+.dd-btn .dd-caret { width: 14px; height: 14px; margin-left: auto; transform: rotate(90deg); transition: transform .3s var(--ease); }
+.dd.open .dd-caret { transform: rotate(-90deg); }
+.dd-panel {
+  position: absolute; z-index: 60; top: calc(100% + 10px); right: 0; min-width: 200px;
+  display: grid; grid-template-rows: 0fr; background: var(--card);
+  border: 1px solid var(--line); border-radius: 14px;
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: grid-template-rows .3s var(--ease), opacity .25s, transform .3s var(--ease), visibility .3s;
+}
+.dd.open > .dd-panel { grid-template-rows: 1fr; opacity: 1; visibility: visible; transform: none; }
+.dd-in { overflow: hidden; min-height: 0; }
+.dd-list { display: flex; flex-direction: column; gap: 2px; padding: 6px; }
+.nav .dd-list a { white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .dd { flex: none; }
+  .dd-btn { padding: 13px 14px; font-size: 1rem; }
+  .dd-panel { position: static; transform: none; border-width: 0; }
+  .dd.open > .dd-panel { border-width: 1px; }
+}
+
+/* ---------- Co nowego ---------- */
+.news { display: flex; flex-direction: column; gap: 22px; max-width: 920px; }
+.news-item { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 20px; }
+.news-date { display: flex; align-items: center; align-self: start; gap: 7px; padding-top: 24px; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.news-date .icon { width: 16px; height: 16px; color: var(--accent); }
+.news-card { padding: 22px 26px; background: var(--card); overflow-wrap: anywhere; }
+.news-card h2 { font: 700 1.3rem/1.3 var(--display); }
+.news-author { display: flex; align-items: center; gap: 6px; margin: 6px 0 12px; color: var(--muted); font-size: .85rem; }
+.news-author .icon { width: 15px; height: 15px; }
+.news-card p { color: var(--muted); white-space: pre-line; max-width: 70ch; }
+
+@media (max-width: 640px) {
+  .news-item { grid-template-columns: 1fr; gap: 8px; }
+  .news-date { padding-top: 0; }
+  .news-card { padding: 18px; }
+}
+
+/* ---------- Przyciski Download: miękka czerwień, bez obramówki ---------- */
+.nav a.nav-download,
+.nav a.nav-download.active,
+#page-download .btn:not(.ghost) {
+  background: #C9434B;
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+}
+.nav a.nav-download:hover,
+#page-download .btn:not(.ghost):hover,
+#page-download .btn:not(.ghost):focus-visible {
+  background: #B83941;
+  color: #fff;
+  opacity: 1;
+}
+
+/* każdy przycisk ma ten sam rozmiar i miejsce: prawy dolny róg karty */
+#page-download .btn { width: 140px; height: 44px; padding: 0; flex: none; white-space: nowrap; }
+#page-download .dl { display: flex; flex-direction: column; }
+#page-download .dl .btn { margin-top: auto; align-self: flex-end; }
+#page-download .ver .btn { align-self: flex-end; }
+
+@media (max-width: 560px) {
+  #page-download .ver { flex-wrap: wrap; }
+  #page-download .ver .btn { margin-left: auto; }
+  #page-download .ver .txt { flex-basis: calc(100% - 100px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-btn, .dd-panel, .dd-caret { transition: none; }
+}
+
+/* pozostałe przyciski pobierania: zwykłe, ten sam kształt i rozmiar */
+#page-download .btn.ghost { border-radius: 999px; }
+
+/* ---------- Czcionka w nawigacji: miękka i trochę grubsza ---------- */
+.nav a, .dd-btn, .discord {
+  font-family: Nunito, Inter, system-ui, sans-serif;
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Najechanie na zakładkę: delikatna czerwień ---------- */
+.nav a:not(.nav-download):hover,
+.nav a.active:not(.nav-download):hover,
+.dd-btn:hover,
+.dd.current > .dd-btn:hover {
+  background: rgba(201, 67, 75, .3);
+  color: #FF6B73;
+}
+[data-theme=light] .nav a:not(.nav-download):hover,
+[data-theme=light] .dd-btn:hover,
+[data-theme=light] .dd.current > .dd-btn:hover { color: #A92D36; }
+.nav a:not(.nav-download):hover .icon,
+.dd-btn:hover .icon { color: inherit; }
+
+/* ---------- Przewijanie zdjęć w modach: czerwone ---------- */
+.car-btn:hover,
+.car-btn:active,
+.car-btn:focus-visible { background: #C9434B; border-color: #C9434B; }
+.car-dot.on { background: #C9434B; }
