@@ -33,6 +33,39 @@
   ],
   "mods": [
     {
+      "id": "solaris-urbino-12-iv-4001-4027",
+      "title": "Solaris Urbino 12 IV 4001-4027",
+      "author": "Hubert",
+      "categories": [
+        "pojazd"
+      ],
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-17",
+          "description": "Modyfikacja pojazdu autorstwa Iwo, wymagana jest jej paczka aby pojazd działał w pełni poprawnie.\n\nInstalacja:\n- Czcionki wrzucić do folderu OMSI2/Fonts\n- Pojazd wrzucić do folderu OMSI2/Vehicles\n\nPojazd ma wyświetlacze dostosowane pod lubelskie standardy - odjazd za, trasa przejazdu, wyświetlanie napisu KONIEC TRASY na ostatnim przystanku.\nCG rozdzielone na auto i bez auto.\nAutomatyka hamulca przystankowego załączana z guzika.\nPrzerobiony skrypt silnika, aby nie było odczucia \"dwóch\" biegów.\nNaklejki wewnątrz jak i zewnątrz, nr taborowy w środku autobusu jak i w sterowniku ustalany w .cti malowania na samym dole.\n\nNie wiem co jeszcze napisać, cieszcie się jazdą czy coś 😄\n\nWiem że ETML nie wygląda 1:1 jak powinna, została zrobiona dawno i nie najlepiej, ale ważne, że jest.",
+          "description_en": "A vehicle modification based on Iwo's work; his pack is required for the vehicle to work fully correctly.\n\nInstallation:\n- Put the fonts into the OMSI2/Fonts folder\n- Put the vehicle into the OMSI2/Vehicles folder\n\nThe vehicle has displays adapted to Lublin standards - departure in, route, and the END OF ROUTE message shown at the last stop.\nCG split into auto and non-auto.\nAutomatic stop brake activated with a button.\nReworked engine script so there is no feeling of \"two\" gears.\nStickers inside and outside; the fleet number inside the bus and in the driver's controller is set in the livery's .cti at the very bottom.\n\nI don't know what else to write, enjoy the ride or something 😄\n\nI know the ETML doesn't look 1:1 as it should; it was made a long time ago and not very well, but the important thing is that it's there.",
+          "media": {
+            "type": "image",
+            "src": "image/mody/Hubert/1.avif",
+            "alt": "Solaris Urbino 12 IV 4001-4027"
+          },
+          "downloads": [
+            {
+              "label": "Czcionki (Google Drive)",
+              "label_en": "Fonts (Google Drive)",
+              "url": "https://drive.google.com/file/d/1IjqnTIszP39FK4DL13Mu2wJyPXy9mHMe/view?usp=sharing"
+            },
+            {
+              "label": "Pojazd (Google Drive)",
+              "label_en": "Vehicle (Google Drive)",
+              "url": "https://drive.google.com/file/d/11wzfLY3dvdWCQf_78qHNrI7LBAVYHN15/view?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "trolejbus-ursus-t70116-ai",
       "title": "Trolejbus Ursus T70116 AI",
       "title_en": "Ursus T70116 AI trolleybus",
