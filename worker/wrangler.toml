@@ -1,0 +1,7 @@
+name = "projektlublin-counter"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "COUNTS"
+id = "WKLEJ_ID_KV_PO_UTWORZENIU"
