@@ -25,8 +25,9 @@ function renderPosts() {
   const pagesCount = Math.max(1, Math.ceil(postsData.length / POSTS_PER_PAGE));
   postsPage = Math.min(Math.max(1, postsPage), pagesCount);
   const slice = postsData.slice((postsPage - 1) * POSTS_PER_PAGE, postsPage * POSTS_PER_PAGE);
-  list.innerHTML = slice.map(p => {
-    const img = p.image ? `<div class="media pm"><img decoding="async" src="${esc(p.image)}" alt="${esc(t('common.postThumbnail'))}"></div>` : '';
+  list.innerHTML = slice.map((p, i) => {
+    const lazy = i > 1 ? ' loading="lazy"' : '';
+    const img = p.image ? `<div class="media pm"><img${lazy} decoding="async" src="${esc(p.image)}" alt="${esc(t('common.postThumbnail'))}"></div>` : '';
     const body = `${img}<div class="body"><div class="meta"><svg class="icon"><use href="#i-cal"/></svg>${esc(fmtDate(p.date))}</div><h3>${fmt(pick(p, 'title'))}</h3><p>${fmt(pick(p, 'text'))}</p></div>`;
     return p.url
       ? `<a class="card post" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${body}</a>`
@@ -38,7 +39,8 @@ function renderPosts() {
 const sanitizePost = (p, i) => {
   if (!p || typeof p !== 'object') return null;
   const title = str(p.title, 200); if (!title) return null;
-  return { _i: i, date: str(p.date, 16), title, title_en: str(p.title_en, 200), text: str(p.text, 4000), text_en: str(p.text_en, 4000), url: safeUrl(p.url), image: safeMedia(p.image) };
+  const date = str(p.date, 16);
+  return { _i: i, _time: postTime(date), date, title, title_en: str(p.title_en, 200), text: str(p.text, 4000), text_en: str(p.text_en, 4000), url: safeUrl(p.url), image: safeMedia(p.image) };
 };
 
 async function loadPosts() {
@@ -49,7 +51,7 @@ async function loadPosts() {
     const arr = Array.isArray(data) ? data : data.posts;
     if (!Array.isArray(arr)) throw new Error('Invalid JSON');
     postsData = arr.slice(0, 500).map(sanitizePost).filter(Boolean)
-      .sort((a, b) => (postTime(b.date) - postTime(a.date)) || (a._i - b._i));
+      .sort((a, b) => (b._time - a._time) || (a._i - b._i));
     renderPosts();
   } catch (err) {
     console.error('json/posts.json:', err);
@@ -189,20 +191,25 @@ function countTo(el, to, animate) {
 }
 
 function updateRoute(animate = true) {
+  const run = animate && !reducedMotion.matches;
+  const updates = [];
   $$('.route-card').forEach(card => {
     PROGRESS_COLORS.forEach(color => {
       const fill = $(`.route-line.${color}`, card); if (!fill) return;
       const p = pct(card.dataset[`progress${color[0].toUpperCase()}${color.slice(1)}`]);
-      const run = animate && !reducedMotion.matches;
       fill.style.transition = 'none';
       fill.style.strokeDashoffset = run ? 100 : 100 - p;
-      if (!run) return;
-      fill.getBoundingClientRect();
-      requestAnimationFrame(() => {
-        fill.style.transition = 'stroke-dashoffset 1.4s var(--ease)';
-        fill.style.strokeDashoffset = 100 - p;
-      });
+      if (run) updates.push([fill, 100 - p]);
     });
+  });
+  if (!updates.length) return;
+  updates[0][0].getBoundingClientRect();
+  requestAnimationFrame(() => {
+    for (let i = 0; i < updates.length; i++) {
+      const [fill, offset] = updates[i];
+      fill.style.transition = 'stroke-dashoffset 1.4s var(--ease)';
+      fill.style.strokeDashoffset = offset;
+    }
   });
 }
 
@@ -231,7 +238,7 @@ function progressLineHtml(ln, i) {
 
   const route = rt.image ? `<div class="card route-card" data-progress-red="${rt.progress.red}" data-progress-orange="${rt.progress.orange}" data-progress-green="${rt.progress.green}">
     <div class="route-stage">
-      <img decoding="async" fetchpriority="low" src="${esc(rt.image)}" alt="${esc(pick(rt, 'imageAlt') || t('progress.routeAlt'))}" width="${rt.width}" height="${rt.height}">
+      <img loading="lazy" decoding="async" fetchpriority="low" src="${esc(rt.image)}" alt="${esc(pick(rt, 'imageAlt') || t('progress.routeAlt'))}" width="${rt.width}" height="${rt.height}">
       ${rt.path ? `<svg viewBox="0 0 ${rt.width} ${rt.height}" preserveAspectRatio="none" aria-hidden="true">
         ${PROGRESS_COLORS.map(c => `<path class="route-line ${c}" pathLength="100" fill="none" stroke="${PROGRESS_STROKE[c]}" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" d="${esc(rt.path)}"/>`).join('')}
         ${rt.points.map(pointSvg).join('')}
@@ -341,6 +348,7 @@ const pickF = (o, f) => (currentLang === 'en' && o[`${f}_en`]) || o[f];
 
 let guides = null;      // null = jeszcze się wczytuje, [] = pusto
 let failed = false;
+let requested = false;
 
 function render() {
   $$('[data-g]').forEach(el => { if (TXT[el.dataset.g]) el.textContent = tx(el.dataset.g); });
@@ -372,6 +380,7 @@ function render() {
 }
 
 async function load() {
+  requested = true;
   try {
     const res = await fetch('json/poradniki.json', { cache: 'no-cache', credentials: 'omit' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -379,10 +388,13 @@ async function load() {
     const arr = Array.isArray(data) ? data : (Array.isArray(data.guides) ? data.guides : []);
     guides = arr
       .filter(g => g && typeof g.title === 'string')
-      .sort((a, b) => toTime(b.date) - toTime(a.date));   // najnowsze na górze
+      .map(g => ({ ...g, _time: toTime(g.date) }))
+      .sort((a, b) => b._time - a._time);   // najnowsze na górze
+    failed = false;
   } catch (e) {
     console.error('json/poradniki.json:', e);
     failed = true;
+    requested = false;
   }
   render();
 }
@@ -390,7 +402,8 @@ async function load() {
 function initGuides() {
   render();                 // od razu podmień etykiety menu na właściwy język
   onLangChange(render);
-  load();
+  if ($('#page-poradniki')?.classList.contains('show')) load();
+  onRoute((page) => { if (page.id === 'page-poradniki' && !requested) load(); });
 }
 
   return { initGuides };
@@ -414,11 +427,16 @@ export const { initCoop } = (() => {
       return;
     }
 
-    // Śledzenie kierunku scrolla (z małym progiem, żeby mikro-ruch nie pstrykał)
-    let lastY = window.scrollY, goingUp = false;
+    let lastY = window.scrollY, goingUp = false, active = !!$('#page-wspolpraca')?.classList.contains('show');
+    onRoute((page) => {
+      active = page.id === 'page-wspolpraca';
+      if (active) { lastY = window.scrollY; goingUp = false; }
+    });
     window.addEventListener('scroll', () => {
-      goingUp = window.scrollY < lastY - 2;
-      lastY = window.scrollY;
+      if (!active) return;
+      const y = window.scrollY;
+      goingUp = y < lastY - 2;
+      lastY = y;
     }, { passive: true });
 
     const io = new IntersectionObserver((entries) => {

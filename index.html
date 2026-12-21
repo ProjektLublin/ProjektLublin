@@ -70,6 +70,11 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
 /* ustawienia motywu przed pierwszym renderem (bez migotania): domyślnie ciemny + świąteczny */
 (function(){try{var d=document.documentElement,s=localStorage,t=s.getItem('pl-theme');if(t==='dark'||t==='light')d.dataset.theme=t;d.dataset.skin=s.getItem('pl-skin')==='normal'?'normal':'winter';}catch(e){}})();
 </script>
+<link rel="modulepreload" href="js/core/core.js">
+<link rel="modulepreload" href="js/ui/ui.js">
+<link rel="modulepreload" href="js/features/mods.js">
+<link rel="modulepreload" href="js/features/pages.js">
+<link rel="modulepreload" href="js/features/news.js">
 <link rel="stylesheet" href="css/bundle.min.css">
 <link rel="stylesheet" href="css/christmas.css">
 <link rel="stylesheet" href="css/extras.css">
@@ -511,7 +516,7 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
 
   <div class="team">
     <div class="member">
-      <div class="avatar"><img decoding="async" src="image/avatar1.jpg" alt="Awatar 1" data-i18n-attr="alt:info.avatar1"></div>
+      <div class="avatar"><img loading="lazy" decoding="async" src="image/avatar1.jpg" alt="Awatar 1" data-i18n-attr="alt:info.avatar1"></div>
       <div class="box">
         <h2>Ziemniak</h2>
         <h3 data-i18n="info.role">Główny twórca Projektu Lublin</h3>
@@ -519,7 +524,7 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
       </div>
     </div>
     <div class="member">
-      <div class="avatar"><img decoding="async" src="image/avatar2.jpg" alt="Awatar 2" data-i18n-attr="alt:info.avatar2"></div>
+      <div class="avatar"><img loading="lazy" decoding="async" src="image/avatar2.jpg" alt="Awatar 2" data-i18n-attr="alt:info.avatar2"></div>
       <div class="box">
         <h2>Pikacz</h2>
         <h3 data-i18n="info.role">Główny twórca Projektu Lublin</h3>
@@ -548,10 +553,10 @@ if (window.top !== window.self) { try { window.top.location = window.self.locati
   </div>
 
   <div class="photos">
-    <div class="media"> <img decoding="async" fetchpriority="low" src="image/Lublin/images.jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="1">Zdjęcie 1</span></div></div>
-    <div class="media"><img decoding="async" fetchpriority="low" src="image/Lublin/images (1).jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="2">Zdjęcie 2</span></div></div>
-    <div class="media"><img decoding="async" fetchpriority="low" src="image/Lublin/image2.jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="3">Zdjęcie 3</span></div></div>
-    <div class="media"><img decoding="async" fetchpriority="low" src="image/Lublin/image3.jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="4">Zdjęcie 4</span></div></div>
+    <div class="media"> <img loading="lazy" decoding="async" fetchpriority="low" src="image/Lublin/images.jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="1">Zdjęcie 1</span></div></div>
+    <div class="media"><img loading="lazy" decoding="async" fetchpriority="low" src="image/Lublin/images (1).jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="2">Zdjęcie 2</span></div></div>
+    <div class="media"><img loading="lazy" decoding="async" fetchpriority="low" src="image/Lublin/image2.jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="3">Zdjęcie 3</span></div></div>
+    <div class="media"><img loading="lazy" decoding="async" fetchpriority="low" src="image/Lublin/image3.jpg" alt=""><div class="ph"><svg class="icon"><use href="#i-image"/></svg><span data-i18n="common.photoNumber" data-n="4">Zdjęcie 4</span></div></div>
   </div>
 </section>
 

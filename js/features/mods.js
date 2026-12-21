@@ -2,7 +2,20 @@
    features/mods.js – zakładka MODY: dane, okno moda, lista, gest „wstecz", licznik pobrań
    ===================================================================== */
 import { $, $$, esc, fmt, str, safeUrl, safeMedia, fmtDate, toTime, t, tn, pick, currentLang, onLangChange } from '../core/core.js';
-import { onRoute, mediaHtml, pageButtons, scrollToElement } from '../ui/ui.js';
+import { onRoute, mediaHtml, pageButtons, scrollToElement, isLightboxOpen } from '../ui/ui.js';
+
+const MOD_ID_RE = /^[a-z0-9_-]{1,32}$/i;
+const VIDEO_EXT_RE = /\.(mp4|webm)$/i;
+const DIACRITICS_RE = /[\u0300-\u036f]/g;
+const NON_KEY_RE = /[^a-z0-9_-]+/g;
+const TRIM_DASH_RE = /^-+|-+$/g;
+
+// klucz licznika: tylko [a-z0-9_-], bez spacji (id w JSON-ie bywają z „ogonkami")
+const keyOf = (id) => String(id).toLowerCase().trim()
+  .normalize('NFD').replace(DIACRITICS_RE, '')
+  .replace(NON_KEY_RE, '-').replace(TRIM_DASH_RE, '').slice(0, 64) || 'mod';
+
+let counterHooks = { setMods: () => {}, decorate: () => {} };
 
 /* ---------- dane modów ---------- */
 export const { catById, catName, verDesc, dlLabel, tagsHtml, fetchMods } = (() => {
@@ -26,7 +39,7 @@ const tagsHtml = (mod) => (mod.categories || []).map(id =>
 /* ---------- Czyszczenie danych ---------- */
 const sanitizeCats = (arr) => (Array.isArray(arr) ? arr : []).slice(0, 30)
   .map(c => c && typeof c === 'object' ? { id: str(c.id, 32), label: str(c.label, 60), label_en: str(c.label_en, 60) } : null)
-  .filter(c => c && /^[a-z0-9_-]{1,32}$/i.test(c.id) && c.label);
+  .filter(c => c && MOD_ID_RE.test(c.id) && c.label);
 
 // media: pojedynczy obiekt, tablica obiektów lub tablica ścieżek ("image/a.png")
 const sanitizeMedia = (mt) => {
@@ -36,7 +49,7 @@ const sanitizeMedia = (mt) => {
     if (!x || typeof x !== 'object') return null;
     const src = safeMedia(x.src);
     if (!src) return null;
-    return { type: (x.type === 'video' || /\.(mp4|webm)$/i.test(src)) ? 'video' : 'image', src, alt: str(x.alt, 160) };
+    return { type: (x.type === 'video' || VIDEO_EXT_RE.test(src)) ? 'video' : 'image', src, alt: str(x.alt, 160) };
   }).filter(Boolean);
 };
 
@@ -48,11 +61,13 @@ const sanitizeVersion = (v, i) => {
   if (!v || typeof v !== 'object') return null;
   const downloads = (Array.isArray(v.downloads) ? v.downloads : []).slice(0, 30)
     .map(sanitizeDl).filter(d => d && d.url);
+  const date = str(v.date, 10) || downloads.find(d => d.date)?.date || '';
   return {
     _i: i,
     version: str(v.version, 60),
     version_en: str(v.version_en, 60),
-    date: str(v.date, 10) || downloads.map(d => d.date).find(Boolean) || '',
+    date,
+    _time: toTime(date),
     description: str(v.description, 2000),
     description_en: str(v.description_en, 2000),
     media: sanitizeMedia(v.media ?? v.images),
@@ -68,6 +83,7 @@ const sanitizeMod = (m) => {
   // wartości zapasowe z poziomu moda (gdy wersja nie ma własnego zdjęcia/opisu/daty)
   const baseMedia = sanitizeMedia(m.media ?? m.images);
   const baseDate = str(m.date, 10);
+  const baseTime = toTime(baseDate);
   const baseDesc = str(m.description, 2000);
   const baseDescEn = str(m.description_en, 2000);
 
@@ -76,23 +92,38 @@ const sanitizeMod = (m) => {
     ? m.versions.slice(0, 50)
     : [{ version: m.version, version_en: m.version_en, date: m.date, description: m.description, description_en: m.description_en, media: m.media ?? m.images, downloads: m.downloads }];
 
-  const versions = raw.map(sanitizeVersion).filter(Boolean).map(v => ({
-    ...v,
-    date: v.date || baseDate,
-    description: v.description || baseDesc,
-    description_en: v.description_en || baseDescEn,
-    media: (v.media && v.media.length) ? v.media : baseMedia
-  }));
+  const versions = raw.map(sanitizeVersion).filter(Boolean).map(v => {
+    const date = v.date || baseDate;
+    return {
+      ...v,
+      date,
+      _time: v.date ? v._time : baseTime,
+      description: v.description || baseDesc,
+      description_en: v.description_en || baseDescEn,
+      media: (v.media && v.media.length) ? v.media : baseMedia
+    };
+  });
   if (!versions.length) return null;
 
   // najnowsza wersja pierwsza; przy tej samej dacie decyduje kolejność w JSON
-  versions.sort((a, b) => (toTime(b.date) - toTime(a.date)) || (a._i - b._i));
+  versions.sort((a, b) => (b._time - a._time) || (a._i - b._i));
+
+  const title_en = str(m.title_en, 120);
+  const author = str(m.author, 80);
+  const categories = (Array.isArray(m.categories) ? m.categories : []).map(c => str(c, 32)).filter(c => validCats.has(c)).slice(0, 6);
+  const _search = [
+    title, title_en, author,
+    ...versions.flatMap(v => [v.version, v.version_en, v.description, v.description_en]),
+    ...categories.flatMap(c => [catById[c]?.label || c, catById[c]?.label_en || ''])
+  ].join(' ').toLowerCase();
 
   return {
-    id, title, title_en: str(m.title_en, 120),
-    author: str(m.author, 80),
+    id, title, title_en,
+    author,
     date: versions[0].date,
-    categories: (Array.isArray(m.categories) ? m.categories : []).map(c => str(c, 32)).filter(c => validCats.has(c)).slice(0, 6),
+    _time: versions[0]._time,
+    _search,
+    categories,
     versions
   };
 };
@@ -158,7 +189,7 @@ function renderModal(mod) {
   const latest = versionBlock(mod.versions[0], 0, n);
   const older = mod.versions.slice(1).map((v, k) => versionBlock(v, k + 1, n)).join('');
   modalBody.innerHTML = `<div class="mm-content">
-    <div class="mm-head">
+    <div class="mm-head" data-id="${esc(mod.id)}">
       <h3 id="modModalTitle">${esc(pick(mod, 'title'))}</h3>
       <div class="meta"><svg class="icon"><use href="#i-user"/></svg>${esc(t('common.author'))} ${esc(mod.author)}</div>
       <div class="tags">${tagsHtml(mod)}</div>
@@ -166,6 +197,7 @@ function renderModal(mod) {
     ${latest}
     ${n > 1 ? `<h4 class="mm-sep">${esc(t('mods.previousVersions'))}</h4>${older}` : ''}
   </div>`;
+  counterHooks.decorate();
 }
 
 // ponowne wyrenderowanie (np. po zmianie języka) z zachowaniem pozycji przewinięcia
@@ -197,9 +229,13 @@ function closeMod() {
 }
 
 function initModModal() {
+  if (!modal) return;
   modal.addEventListener('click', (e) => { if (e.target === modal) closeMod(); });
-  $('.mod-modal-close', modal).addEventListener('click', closeMod);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMod(); });
+  $('.mod-modal-close', modal)?.addEventListener('click', closeMod);
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || isLightboxOpen()) return;
+    closeMod();
+  });
   onRoute(closeMod);
 }
 
@@ -215,6 +251,7 @@ export const { loadMods, initMods } = (() => {
 
 const MODS_PER_PAGE = 4;
 let modsData = { categories: [], mods: [] };
+let modsById = new Map();
 let modsFiltered = [];
 let modsPage = 1;
 let modsFailed = false;
@@ -223,7 +260,7 @@ function buildFilters() {
   const box = $('#modFilters');
   if (!box) return;
   const checked = new Set($$('#modFilters input:checked').map(i => i.value));   // zachowaj zaznaczenie przy zmianie języka
-  box.innerHTML = '';
+  const frag = document.createDocumentFragment();
   modsData.categories.forEach(c => {
     const lab = document.createElement('label');
     lab.innerHTML = `<input type="checkbox" value="${esc(c.id)}"><span>${esc(pick(c, 'label'))}</span>`;
@@ -234,8 +271,10 @@ function buildFilters() {
       lab.classList.toggle('active', input.checked);
       applyModsFilter();
     });
-    box.append(lab);
+    frag.append(lab);
   });
+  box.innerHTML = '';
+  box.append(frag);
 }
 
 function renderModsPage() {
@@ -295,6 +334,7 @@ function renderModsPage() {
     renderModsPage();
     scrollToElement(list);
   });
+  counterHooks.decorate();
 }
 
 function applyModsFilter(keepPage = false) {
@@ -307,13 +347,7 @@ function applyModsFilter(keepPage = false) {
       const cats = m.categories || [];
       if (!checked.some(c => cats.includes(c))) return false;
     }
-    if (!q) return true;
-    const hay = [
-      m.title, m.title_en, m.author,
-      ...m.versions.flatMap(v => [v.version, v.version_en, v.description, v.description_en]),
-      ...(m.categories || []).flatMap(c => [catById[c]?.label || c, catById[c]?.label_en])
-    ].join(' ').toLowerCase();
-    return hay.includes(q);
+    return !q || m._search.includes(q);
   });
 
   const byTitle = (a, b) => (pick(a, 'title') || '').localeCompare(pick(b, 'title') || '', currentLang);
@@ -321,8 +355,8 @@ function applyModsFilter(keepPage = false) {
 
   modsFiltered.sort((a, b) => {
     switch (sort) {
-      case 'date-desc':  return (toTime(b.date) - toTime(a.date)) || byIndex(a, b);
-      case 'date-asc':   return (toTime(a.date) - toTime(b.date)) || byIndex(a, b);
+      case 'date-desc':  return (b._time - a._time) || byIndex(a, b);
+      case 'date-asc':   return (a._time - b._time) || byIndex(a, b);
       case 'title-asc':  return byTitle(a, b) || byIndex(a, b);
       case 'title-desc': return byTitle(b, a) || byIndex(a, b);
       case 'author-asc': return (a.author || '').localeCompare(b.author || '', currentLang) || byIndex(a, b);
@@ -337,6 +371,8 @@ function applyModsFilter(keepPage = false) {
 async function loadMods() {
   try {
     modsData = await fetchMods();
+    modsById = new Map(modsData.mods.map(m => [m.id, m]));
+    counterHooks.setMods(modsData.mods);
     buildFilters();
     applyModsFilter();
   } catch (err) {
@@ -348,7 +384,7 @@ async function loadMods() {
 
 function initMods() {
   const listEl = $('#modsList');
-  const findMod = (id) => modsData.mods.find(m => m.id === id);
+  const findMod = (id) => modsById.get(id);
 
   listEl?.addEventListener('click', (e) => {
     if (e.target.closest('.car-btn, .car-dot, .car-count')) return;
@@ -445,14 +481,6 @@ export const { initModModalNav } = (() => {
         if (ignorePop) { ignorePop = false; return; }
         if (isOpen()) closeModal();
       });
-
-      // Esc – zamknij tylko okno moda (lightbox ma pierwszeństwo, jeśli jest otwarty nad oknem)
-      addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape' || !isOpen()) return;
-        if ($('#lightbox')?.classList.contains('open')) return;
-        e.preventDefault();
-        closeModal();
-      });
     }
   }
 
@@ -482,6 +510,7 @@ export const { initDownloadCounter } = (() => {
 const API = 'https://summer-poetry-1477.diaxik12.workers.dev';   // adres workera
 const SPAM_MS = 8000;                          // ten sam mod liczony najwyżej raz na 8 s (podwójne kliknięcia)
 const SEEN_PREFIX = 'pl_dl_';                  // flaga w localStorage: ten mod już policzono w tej przeglądarce
+const FP_KEY = 'pl_fp';
 
 const TXT = {
   label: { pl: 'Pobrania', en: 'Downloads' },
@@ -490,30 +519,37 @@ const TXT = {
 const tx = (k) => TXT[k][currentLang === 'en' ? 'en' : 'pl'];
 
 const byUrl = new Map();      // znormalizowany adres pobierania -> id moda
-const byTitle = new Map();    // tytuł (PL i EN, małe litery) -> id moda
 const ids = new Set();        // wszystkie id modów
 const counts = new Map();     // id -> liczba (albo undefined, gdy brak danych)
 const pending = new Map();    // id -> Promise (jedno zapytanie na mod)
 const lastHit = new Map();    // id -> czas ostatniego zliczenia
-
-// klucz licznika: tylko [a-z0-9_-], bez spacji (id w JSON-ie bywają z „ogonkami")
-const keyOf = (id) => String(id).toLowerCase().trim()
-  .normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'mod';
+const numFormatters = {};
 
 const normUrl = (u) => { try { return new URL(u, location.href).href; } catch (e) { return ''; } };
-const normTitle = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
-const fmtNum = (n) => new Intl.NumberFormat(currentLang === 'en' ? 'en-US' : 'pl-PL').format(n);
+const fmtNum = (n) => {
+  const loc = currentLang === 'en' ? 'en-US' : 'pl-PL';
+  return (numFormatters[loc] || (numFormatters[loc] = new Intl.NumberFormat(loc))).format(n);
+};
 
-/* ---------- dane modów ---------- */
-async function loadMods() {
-  const res = await fetch('json/mods.json', { cache: 'no-cache', credentials: 'omit' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const data = await res.json();
-  for (const m of (data.mods || [])) {
+function getClientId() {
+  try {
+    const saved = localStorage.getItem(FP_KEY);
+    if (saved && /^[a-f0-9]{64}$/.test(saved)) return saved;
+  } catch (e) {}
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let hex = '';
+  for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+  try { localStorage.setItem(FP_KEY, hex); } catch (e) {}
+  return hex;
+}
+
+function setMods(mods) {
+  byUrl.clear();
+  ids.clear();
+  for (const m of (mods || [])) {
     if (!m || !m.id) continue;
     ids.add(m.id);
-    [m.title, m.title_en].forEach(t => { if (t) byTitle.set(normTitle(t), m.id); });
     for (const v of (m.versions || [])) {
       for (const d of (v.downloads || [])) {
         const u = normUrl(d && d.url);
@@ -534,7 +570,7 @@ async function apiCall(kind, id) {
     res = await fetch(`${API}/hit`, {
       method: 'POST', credentials: 'omit', cache: 'no-store', keepalive: true,
       headers: { 'Content-Type': 'text/plain' },                       // bez preflight
-      body: JSON.stringify({ mod: keyOf(id) })
+      body: JSON.stringify({ mod: keyOf(id), fp: getClientId() })
     });
   } else {
     res = await fetch(`${API}/get/${keyOf(id)}`, { credentials: 'omit', cache: 'no-store' });
@@ -584,22 +620,15 @@ function paintBadge(el, id) {
   el.hidden = false;
   el.title = tx('title');
   const html = badgeHtml(id);
-  if (el._html !== html) { el._html = html; el.innerHTML = html; }   // bez zbędnych zmian DOM (MutationObserver)
+  if (el._html !== html) { el._html = html; el.innerHTML = html; }
 }
 
 function paintAll() {
   $$('.dl-count[data-mod]').forEach(el => paintBadge(el, el.dataset.mod));
 }
 
-// karta moda (.mod) lub nagłówek okna moda (.mm-head) -> id
-function modIdOf(box) {
-  if (box.dataset.id && ids.has(box.dataset.id)) return box.dataset.id;   // jeśli mods.js nadaje data-id
-  const h = box.querySelector('h3');
-  return h ? byTitle.get(normTitle(h.textContent)) : undefined;
-}
-
 function attach(box, place) {
-  const id = modIdOf(box);
+  const id = box.dataset.id && ids.has(box.dataset.id) ? box.dataset.id : undefined;
   let el = box.querySelector(':scope .dl-count');
   if (!id) { if (el) el.remove(); return; }
   if (!el) {
@@ -613,6 +642,7 @@ function attach(box, place) {
 }
 
 function decorate() {
+  if (!ids.size) return;
   // karty na liście modów
   $$('#modsList .mod').forEach(card => attach(card, (el) => {
     const row = card.querySelector('.row');
@@ -639,19 +669,15 @@ function onActivate(e) {
 }
 
 /* ---------- start ---------- */
-async function init() {
-  try { await loadMods(); } catch (e) { console.error('licznik pobrań – json/mods.json:', e); return; }
+let counterReady = false;
+function init() {
+  if (counterReady) return;
+  counterReady = true;
+  counterHooks = { setMods, decorate };
 
   document.addEventListener('click', onActivate, true);
   document.addEventListener('auxclick', onActivate, true);
-
-  // mods.js przerysowuje listę (filtry, sortowanie, strony, język) – dopinamy liczniki po każdej zmianie
-  let raf = 0;
-  const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; decorate(); }); };
-  const mo = new MutationObserver(schedule);
-  ['#modsList', '#modModalBody'].forEach(s => { const el = $(s); if (el) mo.observe(el, { childList: true, subtree: true }); });
-
-  onLangChange(() => { schedule(); });
+  onLangChange(paintAll);
   decorate();
 }
 
