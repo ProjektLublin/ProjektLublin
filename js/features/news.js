@@ -4,7 +4,7 @@
    Opcjonalnie po angielsku: tytul_en, opis_en
    Plik jest pobierany dopiero przy pierwszym wejściu w zakładkę.
    ===================================================================== */
-import { $, esc, fmt, str, fmtDate, postTime, currentLang, onLangChange } from '../core/core.js';
+import { $, esc, fmt, str, fmtDate, postTime, pick, currentLang, onLangChange } from '../core/core.js';
 import { onRoute } from '../ui/ui.js';
 
 const TXT = {
@@ -12,7 +12,6 @@ const TXT = {
   error: { pl: 'Nie udało się wczytać wpisów. Odśwież stronę.', en: 'Could not load entries. Refresh the page.' }
 };
 const tx = (k) => TXT[k][currentLang === 'en' ? 'en' : 'pl'];
-const pick = (o, f) => (currentLang === 'en' && o[`${f}_en`]) || o[f];
 
 let entries = null, failed = false, requested = false;
 
@@ -43,7 +42,8 @@ async function load() {
     const arr = Array.isArray(data) ? data : data.wpisy;
     if (!Array.isArray(arr)) throw new Error('Invalid JSON');
     entries = arr.filter((n) => n && typeof n.tytul === 'string')
-      .sort((a, b) => postTime(b.data) - postTime(a.data));
+      .map((n) => ({ ...n, _time: postTime(n.data) }))
+      .sort((a, b) => b._time - a._time);
     failed = false;
   } catch (e) {
     console.error('json/nowosci.json:', e);

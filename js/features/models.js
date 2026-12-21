@@ -18,6 +18,7 @@
 //     └─ .work-model-tools      (+ − ⟲, tylko urządzenia dotykowe)
 
 import { onRoute } from '../ui/ui.js';
+import { currentLang, onLangChange } from '../core/core.js';
 
 const DATA_URL = 'json/modele.json';
 const VIEWER_URL = '../vendor/model-viewer.min.js'; // względem js/features/
@@ -39,25 +40,23 @@ const ZOOM_STEP = 1.25;
 const ZOOM_MIN = 0.4;   // najbliżej: 40% początkowego dystansu
 const ZOOM_MAX = 1.8;   // najdalej: 180%
 
-function lang() {
-  return (document.documentElement.lang || 'pl').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'pl';
-}
-
 function tr(v) {
   if (v == null) return '';
   if (typeof v === 'string') return v;
-  return v[lang()] ?? v.pl ?? '';
+  return v[currentLang] ?? v.pl ?? '';
 }
 
 function updateTexts() {
   for (const it of items) {
     const title = tr(it.m.title);
-    it.mv.setAttribute('alt', title);
-    if (it.cap && title) it.cap.textContent = title;
-    if (it.loaderText) it.loaderText.textContent = tr(UI.loading);
+    if (it.mv.getAttribute('alt') !== title) it.mv.setAttribute('alt', title);
+    if (it.cap && title && it.cap.textContent !== title) it.cap.textContent = title;
+    const loadingText = tr(UI.loading);
+    if (it.loaderText && it.loaderText.textContent !== loadingText) it.loaderText.textContent = loadingText;
     for (const [b, key] of it.buttons) {
-      b.title = tr(UI[key]);
-      b.setAttribute('aria-label', tr(UI[key]));
+      const label = tr(UI[key]);
+      if (b.title !== label) b.title = label;
+      if (b.getAttribute('aria-label') !== label) b.setAttribute('aria-label', label);
     }
   }
 }
@@ -294,9 +293,9 @@ function preloadLib() {
   document.head.append(link);
 }
 
-function prefetchModels(models) {
+function prefetchModels(modelsById) {
   for (const fig of figures) {
-    const m = models.find((x) => x && x.id === fig.dataset.model && x.src);
+    const m = modelsById.get(fig.dataset.model);
     if (!m || prefetched.has(m.src)) continue;
     prefetched.add(m.src);
     fetch(m.src).catch(() => prefetched.delete(m.src));
@@ -317,17 +316,22 @@ async function init() {
     return; // zostają obrazki
   }
 
+  const modelsById = new Map();
+  for (const x of models) {
+    if (x && x.id && x.src && !modelsById.has(x.id)) modelsById.set(x.id, x);
+  }
+
   // Ramki z loaderem powstają od razu (to tanie – <model-viewer> jest jeszcze nieznanym elementem,
   // dopóki biblioteka się nie załaduje). Użytkownik widzi spinner, a nie pustkę.
   for (const fig of figures) {
-    const m = models.find((x) => x && x.id === fig.dataset.model && x.src);
+    const m = modelsById.get(fig.dataset.model);
     if (m) attach(fig, m);
     else console.warn('[modele] brak w JSON modelu o id', fig.dataset.model);
   }
   updateTexts();
 
   // Rozgrzewka (bez wykonywania biblioteki) – tylko na sygnał, że użytkownik idzie do Współpracy
-  const warmUp = () => { preloadLib(); prefetchModels(models); };
+  const warmUp = () => { preloadLib(); prefetchModels(modelsById); };
 
   document.querySelectorAll('a[href="#wspolpraca"]').forEach((a) => {
     a.addEventListener('pointerenter', warmUp, { once: true, passive: true });
@@ -367,8 +371,7 @@ async function init() {
   // …albo przy późniejszej zmianie strony
   onRoute((page) => { if (figures.some((f) => page.contains(f))) observe(); });
 
-  new MutationObserver(updateTexts)
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  onLangChange(updateTexts);
 }
 
 init();

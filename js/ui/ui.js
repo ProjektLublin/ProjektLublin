@@ -37,6 +37,7 @@ export function initLightbox() {
 
 const EASE = 0.085;            // 0–1: mniej = bardziej „miękko" i dłużej (na klatkę 60 fps)
 const LINE_PX = 40;            // 1 „linia" kółka (deltaMode 1) w pikselach
+const SCROLL_Y_RE = /(auto|scroll)/;
 
 let enabled = false;
 let target = 0, current = 0, lastSet = 0, scrollLast = 0, scrollRaf = 0;
@@ -64,7 +65,7 @@ function start() {
 function canScrollInside(el, dy) {
   for (; el && el !== document.body && el !== root; el = el.parentElement) {
     if (el.scrollHeight <= el.clientHeight + 1) continue;
-    if (!/(auto|scroll)/.test(getComputedStyle(el).overflowY)) continue;
+    if (!SCROLL_Y_RE.test(getComputedStyle(el).overflowY)) continue;
     if (dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
   }
   return false;
@@ -150,7 +151,8 @@ const TONE = { dark: '226,238,245', light: '96,140,196' };
 
 let canvas = null, ctx = null, sprites = [];
 let on = false, snowRaf = 0, snowLast = 0, stopTimer = 0, resizeRaf = 0;
-let W = 0, H = 0, flakes = [];
+let W = 0, H = 0, dpr = 1, flakes = [];
+const coarsePointer = matchMedia('(pointer: coarse)');
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const range = (r) => rand(r[0], r[1]);
@@ -166,15 +168,16 @@ function branch(g, p, len) {
 }
 
 function makeSprite(rgb, variant, lw) {
-  const s = 128, c = document.createElement('canvas');
+  const s = 64, scale = s / 128, c = document.createElement('canvas');
   c.width = c.height = s;
   const g = c.getContext('2d');
   g.translate(s / 2, s / 2);
+  g.scale(scale, scale);
   g.strokeStyle = `rgb(${rgb})`;
   g.lineCap = 'round';
   g.lineJoin = 'round';
   g.lineWidth = lw;
-  const R = s / 2 - lw * 1.3 - 2;
+  const R = 64 - lw * 1.3 - 2;
 
   for (let i = 0; i < 6; i++) {
     g.save();
@@ -210,17 +213,18 @@ function buildSprites() {
 
 /* ---------- płatki ---------- */
 function targetCount() {
-  const coarse = W < 700 || matchMedia('(pointer: coarse)').matches;
+  const coarse = W < 700 || coarsePointer.matches;
   const n = Math.round((W * H) / (coarse ? 20000 : 14000));
   return Math.max(28, Math.min(coarse ? 55 : 100, n));
 }
 
 function makeFlake(l, anywhere) {
   const L = LAYERS[l];
+  const r = range(L.r);
   return {
     l, v: Math.floor(Math.random() * VARIANTS),
     x: rand(0, W), y: anywhere ? rand(0, H) : -rand(5, 40),
-    r: range(L.r), vy: range(L.vy), a: range(L.a),
+    r, d: r * 2, wind: L.wind, vy: range(L.vy), a: range(L.a),
     amp: range(L.sway), f: rand(0.4, 1.1), p: rand(0, Math.PI * 2),
     rot: rand(0, Math.PI * 2), spin: rand(-L.spin, L.spin)
   };
@@ -237,30 +241,32 @@ function buildFlakes() {
 
 /* ---------- rysowanie ---------- */
 function draw(t) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  for (const f of flakes) {
-    const sx = f.x + Math.sin(t * f.f + f.p) * f.amp;
+  for (let i = 0, len = flakes.length; i < len; i++) {
+    const f = flakes[i];
     const edge = Math.min(1, (f.y + 12) / 60, (H + 12 - f.y) / 50);   // miękkie wejście i zanik
     if (edge <= 0) continue;
+    const sx = f.x + Math.sin(t * f.f + f.p) * f.amp;
+    const c = Math.cos(f.rot) * dpr, s = Math.sin(f.rot) * dpr;
     ctx.globalAlpha = f.a * edge;
-    const d = f.r * 2;
-    ctx.save();
-    ctx.translate(sx, f.y);
-    ctx.rotate(f.rot);
-    ctx.drawImage(sprites[f.l][f.v], -d / 2, -d / 2, d, d);
-    ctx.restore();
+    ctx.setTransform(c, s, -s, c, sx * dpr, f.y * dpr);
+    ctx.drawImage(sprites[f.l][f.v], -f.r, -f.r, f.d, f.d);
   }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalAlpha = 1;
 }
 
 function step(dt, t) {
   const gust = Math.sin(t * 0.23) * 10 + Math.sin(t * 0.61 + 1.3) * 5 + 2;   // px/s, powolne powiewy
-  for (const f of flakes) {
+  const maxYEdge = H + 12, maxXEdge = W + 30, wrapW = W + 60;
+  for (let i = 0, len = flakes.length; i < len; i++) {
+    const f = flakes[i];
     f.y += f.vy * dt;
-    f.x += gust * LAYERS[f.l].wind * dt;
+    f.x += gust * f.wind * dt;
     f.rot += f.spin * dt;
-    if (f.y > H + 12) { f.y = -rand(5, 30); f.x = rand(0, W); }
-    if (f.x < -30) f.x += W + 60; else if (f.x > W + 30) f.x -= W + 60;
+    if (f.y > maxYEdge) { f.y = -rand(5, 30); f.x = rand(0, W); }
+    if (f.x < -30) f.x += wrapW; else if (f.x > maxXEdge) f.x -= wrapW;
   }
   draw(t);
 }
@@ -298,10 +304,11 @@ function ensureCanvas() {
 function resize() {
   if (!canvas) return;
   const w = root.clientWidth || innerWidth, h = innerHeight;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) {
+    canvas.width = cw;
+    canvas.height = ch;
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   W = w; H = h;
@@ -360,7 +367,7 @@ export function initSnow() {
 
 const slideHtml = (m) => m.type === 'video'
   ? `<video src="${esc(m.src)}" preload="metadata" autoplay loop muted playsinline></video>`
-  : `<img decoding="async" draggable="false" src="${esc(m.src)}" alt="${esc(m.alt || '')}">`;
+  : `<img loading="lazy" decoding="async" draggable="false" src="${esc(m.src)}" alt="${esc(m.alt || '')}">`;
 
 export function mediaHtml(list) {
   const items = Array.isArray(list) ? list : (list ? [list] : []);
@@ -378,26 +385,41 @@ export function mediaHtml(list) {
 const carIdx = (tr) => Math.round(tr.scrollLeft / (tr.clientWidth || 1));
 
 function carGo(car, i) {
-  const tr = car.querySelector('.car-track'), n = tr.children.length;
+  const tr = car?.querySelector('.car-track');
+  const n = tr?.children.length || 0;
+  if (!tr || !n) return;
   tr.scrollTo({ left: ((i + n) % n) * tr.clientWidth, behavior: 'smooth' });
 }
 
 function carSync(tr) {
-  const car = tr.parentElement, i = carIdx(tr);
+  const car = tr.parentElement;
+  if (!car) return;
+  const i = carIdx(tr);
   car.querySelectorAll('.car-dot').forEach((d, k) => d.classList.toggle('on', k === i));
   const c = car.querySelector('.car-count');
   if (c) c.textContent = `${i + 1} / ${tr.children.length}`;
 }
 
 export function initCarousels() {
+  const pendingTracks = new Set();
+  let scrollRaf = 0;
   document.addEventListener('scroll', (e) => {
     const el = e.target;
-    if (el.classList && el.classList.contains('car-track')) requestAnimationFrame(() => carSync(el));
+    if (!el.classList || !el.classList.contains('car-track')) return;
+    pendingTracks.add(el);
+    if (!scrollRaf) {
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        pendingTracks.forEach(carSync);
+        pendingTracks.clear();
+      });
+    }
   }, true);
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.car-btn, .car-dot'); if (!b) return;
-    const car = b.closest('.car'), tr = car.querySelector('.car-track');
+    const car = b.closest('.car'), tr = car?.querySelector('.car-track');
+    if (!car || !tr) return;
     if (b.classList.contains('car-dot')) carGo(car, +b.dataset.i);
     else carGo(car, carIdx(tr) + (b.classList.contains('next') ? 1 : -1));
   });
@@ -415,15 +437,16 @@ export function initCarousels() {
     if (e.pointerType !== 'mouse' || e.button !== 0 || !e.target.closest) return;
     const tr = e.target.closest('.car-track');
     if (!tr || tr.parentElement.classList.contains('single')) return;
+    clearTimeout(tr._dragTimer);
     drag = { tr, x: e.clientX, s: tr.scrollLeft, moved: false };
-  });
+  }, { passive: true });
   document.addEventListener('pointermove', (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (!drag.moved && Math.abs(dx) < 6) return;
     drag.moved = true; drag.tr.classList.add('drag');
     drag.tr.scrollLeft = drag.s - dx;
-  });
+  }, { passive: true });
   const endDrag = (e) => {
     if (!drag) return;
     const { tr, moved, x, s } = drag; drag = null;
@@ -433,10 +456,10 @@ export function initCarousels() {
     let i = Math.round(s / w) + (Math.abs(dx) > w * 0.15 ? (dx < 0 ? 1 : -1) : 0);
     i = Math.max(0, Math.min(tr.children.length - 1, i));
     tr.scrollTo({ left: i * w, behavior: 'smooth' });
-    setTimeout(() => tr.classList.remove('drag'), 450);
+    tr._dragTimer = setTimeout(() => tr.classList.remove('drag'), 450);
   };
-  document.addEventListener('pointerup', endDrag);
-  document.addEventListener('pointercancel', endDrag);
+  document.addEventListener('pointerup', endDrag, { passive: true });
+  document.addEventListener('pointercancel', endDrag, { passive: true });
   document.addEventListener('click', (e) => { if (noClick) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
@@ -786,8 +809,6 @@ export function initHeader() {
   });
   // przełączniki z data-keep (śnieg) zostawiają menu otwarte, żeby było widać efekt
   morePanel.addEventListener('click', (e) => { if (e.target.closest('.more-item:not([data-keep])')) setMore(false); });
-  document.addEventListener('click', (e) => { if (!e.target.closest('#moreMenu')) setMore(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') setMore(false); });
 
   /* ---------- Menu mobilne (hamburger) ---------- */
   const nav = $('#nav'), menuBtn = $('#menuBtn');
@@ -808,12 +829,15 @@ export function initHeader() {
     closeDds(dd);
     setDd(dd, !dd.classList.contains('open'));
   }));
+
   document.addEventListener('click', (e) => {
+    if (!e.target.closest('#moreMenu')) setMore(false);
     const inside = e.target.closest('.dd');
     closeDds(e.target.closest('.dd-panel a') ? null : inside);
   });
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || isLightboxOpen()) return;
+    if (morePanel.classList.contains('open')) setMore(false);
     const open = $('.dd.open');
     if (open) { closeDds(); $('.dd-btn', open).focus(); }
   });
@@ -834,17 +858,22 @@ export const { onRoute, route, initRouter } = (() => {
      ===================================================================== */
 
   const pages = $$('.page');
+  const pageById = new Map(pages.map(p => [p.id.slice(5), p]));
+  const defaultPage = pageById.get('glowna') || pages[0];
+  const navLinks = $$('.nav a');
+  const dds = $$('.dd');
   const hooks = [];
 
   const onRoute = (fn) => { hooks.push(fn); };
 
   function route() {
     const id = (location.hash || '#glowna').slice(1);
-    const target = pages.find(p => p.id === 'page-' + id) || $('#page-glowna');
-    pages.forEach(p => p.classList.toggle('show', p === target));
-    $$('.nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + target.id.slice(5)));
-    $$('.dd').forEach(d => d.classList.toggle('current', !!$('a.active', d)));
-    hooks.forEach(fn => fn(target));
+    const target = pageById.get(id) || defaultPage;
+    const activeHref = '#' + target.id.slice(5);
+    for (let i = 0; i < pages.length; i++) pages[i].classList.toggle('show', pages[i] === target);
+    for (let i = 0; i < navLinks.length; i++) navLinks[i].classList.toggle('active', navLinks[i].getAttribute('href') === activeHref);
+    for (let i = 0; i < dds.length; i++) dds[i].classList.toggle('current', !!dds[i].querySelector('a.active'));
+    for (let i = 0; i < hooks.length; i++) hooks[i](target);
     jumpTo(0);   // zmiana zakładki = od razu na górę (bez animacji)
   }
 
