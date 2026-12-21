@@ -469,18 +469,17 @@ export const { initDownloadCounter } = (() => {
    – Licznik jest wspólny dla wszystkich odwiedzających (strona jest
      statyczna na GitHub Pages, więc liczby trzyma własny Cloudflare Worker
      z katalogu worker/ – patrz worker/README.md).
-   – Jedna przeglądarka/komputer (odcisk + flaga w localStorage) liczy się
-     tylko raz na dany mod; reszty pilnuje worker (odcisk + limit na IP).
+   – Jedna przeglądarka/komputer (flaga w localStorage) liczy się
+     tylko raz na dany mod; reszty pilnuje worker (jedno IP = jedno zliczenie moda).
    – Licznik jest pokazywany na kartach modów i w oknie moda.
    – Działa bez zmian w js/features/mods.js: mod jest rozpoznawany po
      adresie linku (kliknięcie) i po tytule karty (wyświetlanie),
      na podstawie json/mods.json.
    Ładowany osobno w index.html (<script type="module">) – sam się uruchamia.
-   Wymaga w CSP: connect-src … https://TWOJ-WORKER.workers.dev
+   Wymaga w CSP: connect-src … https://summer-poetry-1477.diaxik12.workers.dev
    ===================================================================== */
 
-const API = 'https://projektlublin-counter.TWOJA-NAZWA.workers.dev';   // adres Twojego workera (wpisz po wdrożeniu)
-const NS = 'projektlublin-omsi2';            // przestrzeń nazw liczników (nie zmieniaj, bo liczniki się wyzerują)
+const API = 'https://summer-poetry-1477.diaxik12.workers.dev';   // adres workera
 const SPAM_MS = 8000;                          // ten sam mod liczony najwyżej raz na 8 s (podwójne kliknięcia)
 const SEEN_PREFIX = 'pl_dl_';                  // flaga w localStorage: ten mod już policzono w tej przeglądarce
 
@@ -525,37 +524,6 @@ async function loadMods() {
 }
 
 /* ---------- API ---------- */
-/* odcisk przeglądarki: hash cech komputera (1 komputer ≈ 1 odcisk); liczony raz */
-let fpPromise = null;
-function getFingerprint() {
-  if (fpPromise) return fpPromise;
-  fpPromise = (async () => {
-    const parts = [];
-    try {
-      const n = navigator, sc = screen;
-      parts.push(n.userAgent, n.language, (n.languages || []).join(','), n.platform, n.hardwareConcurrency, n.deviceMemory,
-        sc.width + 'x' + sc.height + 'x' + sc.colorDepth, window.devicePixelRatio,
-        Intl.DateTimeFormat().resolvedOptions().timeZone, new Date().getTimezoneOffset());
-    } catch (e) {}
-    try {
-      const c = document.createElement('canvas'); c.width = 220; c.height = 40;
-      const g = c.getContext('2d');
-      g.textBaseline = 'top'; g.font = '16px Arial'; g.fillStyle = '#f60'; g.fillRect(0, 0, 100, 30);
-      g.fillStyle = '#069'; g.fillText('Projekt Lublin ąęść 🚌', 4, 8);
-      parts.push(c.toDataURL());
-    } catch (e) {}
-    try {
-      const gl = document.createElement('canvas').getContext('webgl');
-      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
-      if (ext) parts.push(gl.getParameter(ext.UNMASKED_VENDOR_WEBGL), gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
-    } catch (e) {}
-    const data = new TextEncoder().encode(parts.join('||'));
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-  })().catch(() => '');
-  return fpPromise;
-}
-
 const seenKey = (id) => SEEN_PREFIX + keyOf(id);
 const wasCounted = (id) => { try { return localStorage.getItem(seenKey(id)) === '1'; } catch (e) { return false; } };
 const markCounted = (id, on) => { try { on ? localStorage.setItem(seenKey(id), '1') : localStorage.removeItem(seenKey(id)); } catch (e) {} };
@@ -563,11 +531,10 @@ const markCounted = (id, on) => { try { on ? localStorage.setItem(seenKey(id), '
 async function apiCall(kind, id) {
   let res;
   if (kind === 'hit') {
-    const fp = await getFingerprint();
     res = await fetch(`${API}/hit`, {
       method: 'POST', credentials: 'omit', cache: 'no-store', keepalive: true,
       headers: { 'Content-Type': 'text/plain' },                       // bez preflight
-      body: JSON.stringify({ mod: keyOf(id), fp })
+      body: JSON.stringify({ mod: keyOf(id) })
     });
   } else {
     res = await fetch(`${API}/get/${keyOf(id)}`, { credentials: 'omit', cache: 'no-store' });
