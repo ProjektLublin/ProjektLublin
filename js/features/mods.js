@@ -467,18 +467,22 @@ export const { initDownloadCounter } = (() => {
    – Każde kliknięcie w link pobierania moda (karta lub okno moda)
      zwiększa licznik tego moda o 1.
    – Licznik jest wspólny dla wszystkich odwiedzających (strona jest
-     statyczna na GitHub Pages, więc liczby trzyma darmowe API Abacus).
+     statyczna na GitHub Pages, więc liczby trzyma własny Cloudflare Worker
+     z katalogu worker/ – patrz worker/README.md).
+   – Jedna przeglądarka/komputer (odcisk + flaga w localStorage) liczy się
+     tylko raz na dany mod; reszty pilnuje worker (odcisk + limit na IP).
    – Licznik jest pokazywany na kartach modów i w oknie moda.
    – Działa bez zmian w js/features/mods.js: mod jest rozpoznawany po
      adresie linku (kliknięcie) i po tytule karty (wyświetlanie),
      na podstawie json/mods.json.
    Ładowany osobno w index.html (<script type="module">) – sam się uruchamia.
-   Wymaga w CSP: connect-src … https://abacus.jasoncameron.dev
+   Wymaga w CSP: connect-src … https://TWOJ-WORKER.workers.dev
    ===================================================================== */
 
-const API = 'https://abacus.jasoncameron.dev';
+const API = 'https://projektlublin-counter.TWOJA-NAZWA.workers.dev';   // adres Twojego workera (wpisz po wdrożeniu)
 const NS = 'projektlublin-omsi2';            // przestrzeń nazw liczników (nie zmieniaj, bo liczniki się wyzerują)
 const SPAM_MS = 8000;                          // ten sam mod liczony najwyżej raz na 8 s (podwójne kliknięcia)
+const SEEN_PREFIX = 'pl_dl_';                  // flaga w localStorage: ten mod już policzono w tej przeglądarce
 
 const TXT = {
   label: { pl: 'Pobrania', en: 'Downloads' },
@@ -521,8 +525,53 @@ async function loadMods() {
 }
 
 /* ---------- API ---------- */
+/* odcisk przeglądarki: hash cech komputera (1 komputer ≈ 1 odcisk); liczony raz */
+let fpPromise = null;
+function getFingerprint() {
+  if (fpPromise) return fpPromise;
+  fpPromise = (async () => {
+    const parts = [];
+    try {
+      const n = navigator, sc = screen;
+      parts.push(n.userAgent, n.language, (n.languages || []).join(','), n.platform, n.hardwareConcurrency, n.deviceMemory,
+        sc.width + 'x' + sc.height + 'x' + sc.colorDepth, window.devicePixelRatio,
+        Intl.DateTimeFormat().resolvedOptions().timeZone, new Date().getTimezoneOffset());
+    } catch (e) {}
+    try {
+      const c = document.createElement('canvas'); c.width = 220; c.height = 40;
+      const g = c.getContext('2d');
+      g.textBaseline = 'top'; g.font = '16px Arial'; g.fillStyle = '#f60'; g.fillRect(0, 0, 100, 30);
+      g.fillStyle = '#069'; g.fillText('Projekt Lublin ąęść 🚌', 4, 8);
+      parts.push(c.toDataURL());
+    } catch (e) {}
+    try {
+      const gl = document.createElement('canvas').getContext('webgl');
+      const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+      if (ext) parts.push(gl.getParameter(ext.UNMASKED_VENDOR_WEBGL), gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+    } catch (e) {}
+    const data = new TextEncoder().encode(parts.join('||'));
+    const buf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  })().catch(() => '');
+  return fpPromise;
+}
+
+const seenKey = (id) => SEEN_PREFIX + keyOf(id);
+const wasCounted = (id) => { try { return localStorage.getItem(seenKey(id)) === '1'; } catch (e) { return false; } };
+const markCounted = (id, on) => { try { on ? localStorage.setItem(seenKey(id), '1') : localStorage.removeItem(seenKey(id)); } catch (e) {} };
+
 async function apiCall(kind, id) {
-  const res = await fetch(`${API}/${kind}/${NS}/${keyOf(id)}`, { credentials: 'omit', cache: 'no-store', keepalive: kind === 'hit' });
+  let res;
+  if (kind === 'hit') {
+    const fp = await getFingerprint();
+    res = await fetch(`${API}/hit`, {
+      method: 'POST', credentials: 'omit', cache: 'no-store', keepalive: true,
+      headers: { 'Content-Type': 'text/plain' },                       // bez preflight
+      body: JSON.stringify({ mod: keyOf(id), fp })
+    });
+  } else {
+    res = await fetch(`${API}/get/${keyOf(id)}`, { credentials: 'omit', cache: 'no-store' });
+  }
   if (res.status === 404) return 0;                       // licznik jeszcze nie istnieje = 0 pobrań
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const j = await res.json();
@@ -544,6 +593,8 @@ function hit(id) {
   const now = Date.now();
   if (now - (lastHit.get(id) || 0) < SPAM_MS) return;
   lastHit.set(id, now);
+  if (wasCounted(id)) return;            // ta przeglądarka już pobierała ten mod – nie liczymy ponownie
+  markCounted(id, true);
 
   // od razu pokaż +1 (optymistycznie), potem podmień na wartość z serwera
   const cur = counts.get(id);
@@ -551,7 +602,7 @@ function hit(id) {
 
   apiCall('hit', id)
     .then(v => { counts.set(id, Math.max(v, counts.get(id) || 0)); paintAll(); })
-    .catch(err => console.warn('licznik pobrań (hit):', err));
+    .catch(err => { markCounted(id, false); console.warn('licznik pobrań (hit):', err); });   // błąd sieci – pozwól spróbować ponownie
 }
 
 /* ---------- wyświetlanie ---------- */
